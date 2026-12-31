@@ -32,6 +32,7 @@ export const Route = createFileRoute("/_authenticated/_world/growth")({
 });
 
 type Open =
+  | { kind: "combined" }
   | { kind: "habit"; item: Habit | null }
   | { kind: "skill"; item: Skill | null; track?: string | undefined; parentId?: string | undefined }
   | { kind: "session"; item: Skill }
@@ -48,13 +49,14 @@ function GrowthPage() {
   return (
     <div className="mx-auto max-w-5xl pb-10">
       <PageHeader title="My Little Task Garden" line="A gentle place for the skills you are growing and the habits you are tending." />\n      <div className="relative mb-8 overflow-hidden rounded-[2rem] border border-[#eadccf] bg-gradient-to-br from-[#fff8ed] via-[#f9edf2] to-[#edf3e8] px-6 py-6 shadow-sm sm:px-8"><span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-8 rotate-12 text-7xl opacity-20">✿</span><p className="font-serif text-xl text-[#755b63]">Little steps make lovely things grow.</p><p className="mt-2 max-w-xl text-sm leading-6 text-[#806e70]">Choose a small task, give it a little time, and let your progress bloom at its own pace.</p></div>
+      <div className="mb-7 flex justify-end"><Button className="rounded-full bg-[#806b85] px-6 shadow-md hover:bg-[#6e5b73]" onClick={() => setOpen({ kind: "combined" })}><Plus className="mr-1" />Add to my garden</Button></div>
       <GrowthCharts habitLogs={data.habitLogs} skillSessions={data.skillSessions} />
       <section aria-labelledby="habits" className="rounded-[2rem] border border-[#eee2d7] bg-[#fffdf9] p-5 shadow-sm sm:p-7">
-        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="habits" className="display-title text-3xl text-[#765b63]">Daily little rituals</h2><Button onClick={() => setOpen({ kind: "habit", item: null })}><Plus />Add a habit</Button></div>
+        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="habits" className="display-title text-3xl text-[#765b63]">Daily little rituals</h2></div>
         {habits.length === 0 ? <Empty activity="gardening" title="Plant something small" line="A glass of water, a short walk, a page before bed. Each check-in blooms in your garden." /> : <ul className="divide-y divide-[#eee5dc] rounded-3xl border border-[#f0e8df] bg-white/85 px-5 shadow-sm sm:px-7">{habits.map((habit) => <HabitRow key={habit.id} habit={habit} logs={data.habitLogs} onEdit={() => setOpen({ kind: "habit", item: habit })} />)}</ul>}
       </section>
       <section aria-labelledby="skills" className="mt-8 rounded-[2rem] border border-[#e5e1ed] bg-gradient-to-br from-[#fffdfb] to-[#f5f0fa] p-5 shadow-sm sm:p-7">
-        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="skills" className="display-title text-3xl text-[#695d7c]">Things I am learning</h2><Button onClick={() => setOpen({ kind: "skill", item: null })}><Plus />Add a skill</Button></div>
+        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="skills" className="display-title text-3xl text-[#695d7c]">Things I am learning</h2></div>
         <div className="mb-5 rounded-2xl border border-[#e8dfec] bg-white/80 p-4">
           <p className="mb-3 text-sm font-medium">Explore a skill shelf — choose only what interests you.</p>
           <div className="flex flex-wrap gap-2">{SKILL_TRACKS.map((track) => <Button key={track.key} type="button" size="sm" variant="outline" onClick={() => setOpen({ kind: "skill", item: null, track: track.key })}>{track.name}</Button>)}</div>
@@ -66,6 +68,7 @@ function GrowthPage() {
         <details className="mt-12"><summary className="min-h-10 cursor-pointer text-ink-soft">Resting for now ({resting.length})</summary><ul className="mt-2 divide-y divide-border">{resting.map((item) => <RestingRow key={item.id} item={item} />)}</ul></details>
       )}
       <Dialog open={open !== null} onOpenChange={(next) => { if (!next) close(); }}>
+        {open?.kind === "combined" && <CombinedForm onDone={close} />}
         {open?.kind === "habit" && <HabitForm habit={open.item} onDone={close} />}
         {open?.kind === "skill" && <SkillForm skill={open.item} trackKey={open.track} parentId={open.parentId} onDone={close} />}
         {open?.kind === "proof" && <SkillProof skill={open.item} />}
@@ -144,6 +147,43 @@ function FormFrame({ title, line, busy, onDone, onSubmit, children }: { title: s
       <DialogHeader className="text-left"><DialogTitle className="display-title text-3xl">{title}</DialogTitle><DialogDescription>{line}</DialogDescription></DialogHeader>
       <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>{children}<div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onDone}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button></div></form>
     </DialogContent>
+  );
+}
+
+function CombinedForm({ onDone }: { onDone: () => void }) {
+  const [habitName, setHabitName] = useState("");
+  const [skillName, setSkillName] = useState("");
+  const [habitCategory, setHabitCategory] = useState(() => asCategory("wellbeing"));
+  const [skillCategory, setSkillCategory] = useState(() => asCategory("learning"));
+  const [habitGoal, setHabitGoal] = useState("3");
+  const [skillGoal, setSkillGoal] = useState("120");
+  const habitSave = useAction(useServerFn(saveHabit), { success: "Habit planted" });
+  const skillSave = useAction(useServerFn(saveSkill), { success: "Skill added to your shelf" });
+  const busy = habitSave.isPending || skillSave.isPending;
+  return (
+    <FormFrame title="Add to my garden" line="Plant a little ritual and grow a new skill in one place." busy={busy} onDone={onDone} onSubmit={() => {
+      if (habitName.trim()) habitSave.mutate({ name: habitName.trim(), category: habitCategory, weeklyGoal: Number(habitGoal), color: "sage" });
+      if (skillName.trim()) skillSave.mutate({ name: skillName.trim(), category: skillCategory, weeklyGoalMinutes: Number(skillGoal), track: null, parentId: null });
+      onDone();
+    }}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <section className="rounded-3xl border border-[#e8e3d5] bg-[#f8f7ed] p-4">
+          <p className="mb-1 font-serif text-xl text-[#6d765b]">A little ritual</p>
+          <p className="mb-3 text-xs text-[#7d806e]">Optional · add a habit</p>
+          <Field label="Habit name">{(id) => <Input id={id} maxLength={80} placeholder="e.g. Morning stretch" value={habitName} onChange={(event) => setHabitName(event.target.value)} />}</Field>
+          <div className="mt-3"><Field label="Category">{(id) => <Choice id={id} value={habitCategory} onChange={setHabitCategory} options={CATEGORIES} />}</Field></div>
+          <div className="mt-3"><Field label="Days each week">{(id) => <Choice id={id} value={habitGoal} onChange={setHabitGoal} options={["1","2","3","4","5","6","7"].map((key) => ({ key, label: key }))} />}</Field></div>
+        </section>
+        <section className="rounded-3xl border border-[#e6deeb] bg-[#f7f2fa] p-4">
+          <p className="mb-1 font-serif text-xl text-[#766181]">A growing skill</p>
+          <p className="mb-3 text-xs text-[#81758a]">Optional · add a skill</p>
+          <Field label="Skill name">{(id) => <Input id={id} maxLength={80} placeholder="e.g. Linux" value={skillName} onChange={(event) => setSkillName(event.target.value)} />}</Field>
+          <div className="mt-3"><Field label="Category">{(id) => <Choice id={id} value={skillCategory} onChange={setSkillCategory} options={CATEGORIES} />}</Field></div>
+          <div className="mt-3"><Field label="Weekly minutes">{(id) => <Input id={id} type="number" min={15} max={10080} value={skillGoal} onChange={(event) => setSkillGoal(event.target.value)} />}</Field></div>
+        </section>
+      </div>
+      <p className="text-xs text-ink-soft">Fill in either one or both. Leave the other blank.</p>
+    </FormFrame>
   );
 }
 
