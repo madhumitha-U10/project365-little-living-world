@@ -54,7 +54,7 @@ function RewardsPage() {
   const rewardStory = story.data?.[0];
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Rewards" line="Cushions, blankets and other small gifts for your home. Stars are never spent and never fade. They simply add up to a fuller house." ><Button asChild variant="outline"><Link to="/home">See my world</Link></Button></PageHeader>
+      <PageHeader title="Rewards" line="Earn stars as you grow. Use them to make your little home yours." ><Button asChild variant="outline"><Link to="/home">See my world</Link></Button></PageHeader>
       <section aria-label="Your stars" className="mb-14 grid items-center gap-6 rounded-[2rem] bg-butter p-6 sm:grid-cols-[auto_1fr] sm:p-9">
         <svg viewBox="-60 -128 120 136" className="h-36" aria-hidden="true"><Doll color={asColor(profile.character_color)} activity="cooking" celebrating hairclip={placed.has("star-hairclip")} satchel={placed.has("sage-satchel")} /></svg>
         <div>
