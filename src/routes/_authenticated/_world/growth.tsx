@@ -156,14 +156,15 @@ function CombinedForm({ onDone }: { onDone: () => void }) {
   const [habitCategory, setHabitCategory] = useState(() => asCategory("wellbeing"));
   const [skillCategory, setSkillCategory] = useState(() => asCategory("learning"));
   const [habitGoal, setHabitGoal] = useState("3");
-  const [skillGoal, setSkillGoal] = useState("120");
+  const [skillDays, setSkillDays] = useState("3");
+  const [skillMinutesPerDay, setSkillMinutesPerDay] = useState("40");
   const habitSave = useAction(useServerFn(saveHabit), { success: "Habit planted" });
   const skillSave = useAction(useServerFn(saveSkill), { success: "Skill added to your shelf" });
   const busy = habitSave.isPending || skillSave.isPending;
   return (
     <FormFrame title="Add to my garden" line="Plant a little ritual and grow a new skill in one place." busy={busy} onDone={onDone} onSubmit={() => {
       if (habitName.trim()) habitSave.mutate({ name: habitName.trim(), category: habitCategory, weeklyGoal: Number(habitGoal), color: "sage" });
-      if (skillName.trim()) skillSave.mutate({ name: skillName.trim(), category: skillCategory, weeklyGoalMinutes: Number(skillGoal), track: null, parentId: null });
+      if (skillName.trim()) skillSave.mutate({ name: skillName.trim(), category: skillCategory, weeklyGoalMinutes: Number(skillDays) * Number(skillMinutesPerDay), track: null, parentId: null });
       onDone();
     }}>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -179,7 +180,7 @@ function CombinedForm({ onDone }: { onDone: () => void }) {
           <p className="mb-3 text-xs text-[#81758a]">Optional · add a skill</p>
           <Field label="Skill name">{(id) => <Input id={id} maxLength={80} placeholder="e.g. Linux" value={skillName} onChange={(event) => setSkillName(event.target.value)} />}</Field>
           <div className="mt-3"><Field label="Category">{(id) => <Choice id={id} value={skillCategory} onChange={setSkillCategory} options={CATEGORIES} />}</Field></div>
-          <div className="mt-3"><Field label="Weekly minutes">{(id) => <Input id={id} type="number" min={15} max={10080} value={skillGoal} onChange={(event) => setSkillGoal(event.target.value)} />}</Field></div>
+          <div className="mt-3 grid grid-cols-2 gap-3"><Field label="Days each week">{(id) => <Choice id={id} value={skillDays} onChange={setSkillDays} options={["1","2","3","4","5","6","7"].map((key) => ({ key, label: key }))} />}</Field><Field label="Minutes each day">{(id) => <Input id={id} type="number" min={5} max={960} value={skillMinutesPerDay} onChange={(event) => setSkillMinutesPerDay(event.target.value)} />}</Field></div><p className="mt-2 text-xs text-[#81758a]">Weekly plan: {Number(skillDays) * Number(skillMinutesPerDay)} minutes</p>
         </section>
       </div>
       <p className="text-xs text-ink-soft">Fill in either one or both. Leave the other blank.</p>
