@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 /**
  * Decorative illustration layer only. Coordinates are intentionally aligned
  * to the existing dollhouse SVG viewBox; no room, furniture, or hotspot geometry
