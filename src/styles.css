@@ -333,3 +333,12 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+
+/* Storybook journal page-turn and dollhouse sparkle polish */
+.book-page-turn { transform-origin: left center; animation: book-page-open 620ms cubic-bezier(.2,.75,.25,1) both; backface-visibility: hidden; }
+@keyframes book-page-open { 0% { opacity: .45; transform: rotateY(-16deg) translateX(12px); filter: brightness(.94); } 65% { opacity: 1; transform: rotateY(4deg) translateX(-2px); filter: brightness(1.02); } 100% { opacity: 1; transform: rotateY(0) translateX(0); filter: brightness(1); } }
+.world-scene .twinkle { filter: drop-shadow(0 0 3px rgba(255,224,150,.7)); }
+.world-scene .fairy-light-string { animation: fairy-glow 3.4s ease-in-out infinite alternate; }
+@keyframes fairy-glow { from { opacity: .72; } to { opacity: 1; filter: drop-shadow(0 0 5px rgba(255,220,135,.8)); } }
+@media (prefers-reduced-motion: reduce) { .book-page-turn { animation: none; } }
