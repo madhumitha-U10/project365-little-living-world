@@ -47,7 +47,7 @@ function GrowthPage() {
   const resting = [...data.habits.filter((habit) => habit.archived), ...data.skills.filter((skill) => skill.archived)];
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Growth" line="Little and often, or now and then. Everything here grows at your pace." />
+      <PageHeader title="My Tasks" line="Skills to learn and habits to practise, together in one place." />
       <GrowthCharts habitLogs={data.habitLogs} skillSessions={data.skillSessions} />
       <section aria-labelledby="habits">
         <div className="mb-4 flex items-center justify-between gap-3"><h2 id="habits" className="display-title text-3xl">Habits</h2><Button onClick={() => setOpen({ kind: "habit", item: null })}><Plus />Add a habit</Button></div>
@@ -169,16 +169,22 @@ function SkillForm({ skill, trackKey, parentId, onDone }: { skill: Skill | null;
   const selectedTrack = SKILL_TRACKS.find((track) => track.key === (skill?.track ?? trackKey));
   const [name, setName] = useState(skill?.name ?? (parentId ? selectedTrack?.subskills[0] : selectedTrack?.name) ?? "");
   const [category, setCategory] = useState(() => asCategory(skill?.category ?? (selectedTrack?.category ?? "learning")));
-  const [goal, setGoal] = useState(String(skill?.weekly_goal_minutes ?? 120));
+  const [days, setDays] = useState("3");
+  const [hours, setHours] = useState(String(Math.floor((skill?.weekly_goal_minutes ?? 120) / 3 / 60)));
+  const [minutes, setMinutes] = useState(String(Math.round((skill?.weekly_goal_minutes ?? 120) / 3) % 60));
+  const weeklyMinutes = Number(days) * (Number(hours) * 60 + Number(minutes));
   const save = useAction(useServerFn(saveSkill), { success: skill ? "Skill updated" : "A space is ready on the shelf", onDone });
   return (
-    <FormFrame title={skill ? "Edit skill" : "A new skill"} line="Something you'd enjoy getting a little better at." busy={save.isPending} onDone={onDone} onSubmit={() => save.mutate({ ...(skill ? { id: skill.id } : {}), name, category, weeklyGoalMinutes: Number(goal), track: skill?.track ?? trackKey ?? null, parentId: skill?.parent_id ?? parentId ?? null })}>
+    <FormFrame title={skill ? "Edit skill" : "A new skill"} line="Choose days per week and time per day. Your weekly plan is calculated automatically." busy={save.isPending} onDone={onDone} onSubmit={() => save.mutate({ ...(skill ? { id: skill.id } : {}), name, category, weeklyGoalMinutes: Math.max(15, weeklyMinutes), track: skill?.track ?? trackKey ?? null, parentId: skill?.parent_id ?? parentId ?? null })}>
       {parentId && selectedTrack && <div><p className="mb-2 text-sm font-medium">Suggested subskills</p><div className="flex flex-wrap gap-2">{selectedTrack.subskills.map((item) => <Button key={item} type="button" size="sm" variant={name === item ? "default" : "outline"} onClick={() => setName(item)}>{item}</Button>)}</div></div>}
       <Field label={parentId ? "Subskill name" : "Name"}>{(id) => <Input id={id} required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Kind">{(id) => <Choice id={id} value={category} onChange={setCategory} options={CATEGORIES} />}</Field>
-        <Field label="Minutes a week">{(id) => <Input id={id} type="number" inputMode="numeric" required min={15} max={10080} value={goal} onChange={(event) => setGoal(event.target.value)} />}</Field>
+      <Field label="Kind">{(id) => <Choice id={id} value={category} onChange={setCategory} options={CATEGORIES} />}</Field>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label="Days per week">{(id) => <Choice id={id} value={days} onChange={setDays} options={["1", "2", "3", "4", "5", "6", "7"].map((key) => ({ key, label: key }))} />}</Field>
+        <Field label="Hours per day">{(id) => <Input id={id} type="number" min={0} max={16} value={hours} onChange={(event) => setHours(event.target.value)} />}</Field>
+        <Field label="Minutes per day">{(id) => <Input id={id} type="number" min={0} max={59} value={minutes} onChange={(event) => setMinutes(event.target.value)} />}</Field>
       </div>
+      <p className="text-sm text-ink-soft">Weekly plan: {Math.floor(weeklyMinutes / 60)} hr {weeklyMinutes % 60} min</p>
     </FormFrame>
   );
 }
