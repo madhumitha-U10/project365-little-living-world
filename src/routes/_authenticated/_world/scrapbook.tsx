@@ -82,7 +82,7 @@ function ScrapbookPage() {
         <p className="mt-2 max-w-2xl leading-7 text-[#806e70]">Your plans, completed tasks, photos, evidence and words come together here. Pages update from what you save—no extra monthly form to fill in.</p>
       </section>
       {months.length === 0 ? <div className="rounded-3xl border border-dashed border-border p-10 text-center text-ink-soft">Your first month will appear here when your journey begins.</div> : (
-        <div className="space-y-10">
+        <div className="space-y-12 [perspective:1400px]">
           {months.map((month) => {
             const entries = data.journal.filter((row) => row.entry_date.startsWith(month));
             const memories = data.memories.filter((row) => row.memory_date.startsWith(month));
@@ -96,7 +96,7 @@ function ScrapbookPage() {
             const reflection = monthlyPerspective({ completed: done, total: goals.length, entries: entries.length, memories: memories.length, minutes, habitChecks });
             const isCurrent = month === current;
             return (
-              <article key={month} className="relative overflow-hidden rounded-[1.75rem] border border-[#e9ddd5] bg-[#fffdf9] p-5 shadow-sm sm:p-8">
+              <article key={month} className="book-leaf relative overflow-hidden rounded-[1.75rem] border border-[#e4d5c7] bg-[linear-gradient(90deg,#eadfd5_0%,#fffdf9_4%,#fffdf9_96%,#eee2d8_100%)] p-5 shadow-[0_16px_35px_rgba(100,72,83,.12)] transition-transform duration-700 hover:-translate-y-1 hover:rotate-y-1 sm:p-8">
                 <span aria-hidden="true" className="absolute -right-5 -top-7 rotate-12 text-8xl text-[#e9dce7] opacity-50">✿</span>
                 <div className="relative flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-[#e6d9d1] pb-5">
                   <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#9a8290]">MONTHLY JOURNAL</p><h2 className="display-title mt-1 text-3xl text-[#755b63]">{monthName(month)}</h2><p className="mt-1 text-sm text-ink-soft">{isCurrent ? "Your month is still unfolding" : "Your month at a glance"}</p></div>
@@ -118,7 +118,7 @@ function ScrapbookPage() {
           })}
         </div>
       )}
-      <p className="mt-10 text-center text-sm text-ink-soft">Your book grows as you add to your month. At the end of 365 days, export all your monthly pages together.</p>
+      <div className="mt-12 rounded-[2rem] border border-[#e6d8cd] bg-gradient-to-br from-[#fff8ef] via-[#f7edf3] to-[#edf2e8] p-7 text-center shadow-inner"><BookHeart className="mx-auto size-8 text-[#a77f94]" /><h2 className="display-title mt-3 text-3xl text-[#755b63]">A whole year, held between two covers</h2><p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-[#806e70]">Your monthly pages gather here as your year unfolds. When your 365-day journey is complete, export the collection as one keepsake book.</p></div>
     </div>
   );
 }
