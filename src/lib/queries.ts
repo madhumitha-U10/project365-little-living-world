@@ -189,14 +189,15 @@ export async function getSkillExtras() {
 }
 
 export async function getScrapbookData() {
-  const [settings, journal, memories, cards] = await Promise.all([
+  const [settings, journal, memories, growth, goalsResult] = await Promise.all([
     getJourneySettings(),
     getJournalEntries(),
     getMemories(),
-    supabase.from("scrapbooks").select("*").order("month"),
+    getGrowthData(),
+    supabase.from("monthly_goals").select("*").order("month").order("created_at"),
   ]);
-  throwReadError(cards.error);
-  return { settings, journal, memories, cards: cards.data ?? [] };
+  throwReadError(goalsResult.error);
+  return { settings, journal, memories, ...growth, monthlyGoals: goalsResult.data ?? [] };
 }
 
 export const skillExtrasQueryOptions = () => queryOptions({ queryKey: ["skill-extras"], queryFn: getSkillExtras });
