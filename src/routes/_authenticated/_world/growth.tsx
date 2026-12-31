@@ -1,0 +1,199 @@
+import { EvidenceGallery, SkillProof } from "@/components/world/skill-extras";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { format } from "date-fns";
+import { Archive, ArchiveRestore, Ellipsis, Pencil, Plus, Trash2, X } from "lucide-react";
+import { useState } from "react";
+import { Choice, ColorPicker, ConfirmDelete, Empty, Field, PageHeader, TINT, WorldError, WorldPending } from "@/components/shared/bits";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { HabitWeek } from "@/components/world/habit-week";
+import { useWorldMood } from "@/components/world/world-context";
+import { useAction } from "@/hooks/use-action";
+import { getBestStreak, getCurrentRun, getWeekCount, getWeekDateKeys } from "@/lib/growth";
+import { formatMinutes } from "@/lib/insights";
+import { parseLocalDate } from "@/lib/journey";
+import { growthQueryOptions, type Habit, type HabitLog, type Skill, type SkillSession } from "@/lib/queries";
+import { cn } from "@/lib/utils";
+import { SKILL_TRACKS } from "@/lib/skill-tracks";
+import { asCategory, asColor, CATEGORIES, categoryLabel } from "@/lib/world";
+import { deleteHabit, deleteSkill, deleteSkillSession, logSkillSession, saveHabit, saveSkill } from "@/lib/world.functions";
+
+export const Route = createFileRoute("/_authenticated/_world/growth")({
+  head: () => ({ meta: [{ title: "Growth | Project 365" }, { name: "description", content: "Tend your habits and skills at your own pace." }] }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(growthQueryOptions()),
+  pendingComponent: WorldPending,
+  errorComponent: WorldError,
+  component: GrowthPage,
+});
+
+type Open =
+  | { kind: "habit"; item: Habit | null }
+  | { kind: "skill"; item: Skill | null; track?: string | undefined; parentId?: string | undefined }
+  | { kind: "session"; item: Skill }
+  | { kind: "proof"; item: Skill }
+  | null;
+
+function GrowthPage() {
+  const { data } = useSuspenseQuery(growthQueryOptions());
+  const [open, setOpen] = useState<Open>(null);
+  const close = () => setOpen(null);
+  const habits = data.habits.filter((habit) => !habit.archived);
+  const skills = data.skills.filter((skill) => !skill.archived);
+  const resting = [...data.habits.filter((habit) => habit.archived), ...data.skills.filter((skill) => skill.archived)];
+  return (
+    <div className="mx-auto max-w-5xl">
+      <PageHeader title="Growth" line="Little and often, or now and then. Everything here grows at your pace." />
+      <section aria-labelledby="habits">
+        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="habits" className="display-title text-3xl">Habits</h2><Button onClick={() => setOpen({ kind: "habit", item: null })}><Plus />Add a habit</Button></div>
+        {habits.length === 0 ? <Empty activity="gardening" title="Plant something small" line="A glass of water, a short walk, a page before bed. Each check-in blooms in your garden." /> : <ul className="divide-y divide-border rounded-3xl bg-card px-5 shadow-lift sm:px-7">{habits.map((habit) => <HabitRow key={habit.id} habit={habit} logs={data.habitLogs} onEdit={() => setOpen({ kind: "habit", item: habit })} />)}</ul>}
+      </section>
+      <section aria-labelledby="skills" className="mt-14">
+        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="skills" className="display-title text-3xl">Skills</h2><Button onClick={() => setOpen({ kind: "skill", item: null })}><Plus />Add a skill</Button></div>
+        <div className="mb-5 rounded-2xl border border-border bg-card p-4">
+          <p className="mb-3 text-sm font-medium">Explore a skill shelf — choose only what interests you.</p>
+          <div className="flex flex-wrap gap-2">{SKILL_TRACKS.map((track) => <Button key={track.key} type="button" size="sm" variant="outline" onClick={() => setOpen({ kind: "skill", item: null, track: track.key })}>{track.name}</Button>)}</div>
+        </div>
+        {skills.length === 0 ? <Empty activity="reading" title="What are you curious about?" line="Name something you'd like to get better at. Every session adds a book to the study." /> : <ul className="grid gap-5 md:grid-cols-2">{skills.map((skill) => <SkillCard key={skill.id} skill={skill} sessions={data.skillSessions.filter((session) => session.skill_id === skill.id)} onEdit={() => setOpen({ kind: "skill", item: skill })} onAddSubskill={() => setOpen({ kind: "skill", item: null, track: skill.track ?? undefined, parentId: skill.id })} onLog={() => setOpen({ kind: "session", item: skill })} onProof={() => setOpen({ kind: "proof", item: skill })} />)}</ul>}
+      </section>
+      <EvidenceGallery skills={data.skills} />
+      {resting.length > 0 && (
+        <details className="mt-12"><summary className="min-h-10 cursor-pointer text-ink-soft">Resting for now ({resting.length})</summary><ul className="mt-2 divide-y divide-border">{resting.map((item) => <RestingRow key={item.id} item={item} />)}</ul></details>
+      )}
+      <Dialog open={open !== null} onOpenChange={(next) => { if (!next) close(); }}>
+        {open?.kind === "habit" && <HabitForm habit={open.item} onDone={close} />}
+        {open?.kind === "skill" && <SkillForm skill={open.item} trackKey={open.track} parentId={open.parentId} onDone={close} />}
+        {open?.kind === "proof" && <SkillProof skill={open.item} />}
+        {open?.kind === "session" && <SessionForm skill={open.item} onDone={close} />}
+      </Dialog>
+    </div>
+  );
+}
+
+const habitValues = (habit: Habit) => ({ id: habit.id, name: habit.name, category: asCategory(habit.category), weeklyGoal: habit.weekly_goal, color: asColor(habit.color) });
+const skillValues = (skill: Skill) => ({ id: skill.id, name: skill.name, category: asCategory(skill.category), weeklyGoalMinutes: skill.weekly_goal_minutes, track: skill.track, parentId: skill.parent_id });
+
+function RowMenu({ name, onEdit, onArchive, onDelete }: { name: string; onEdit: () => void; onArchive: () => void; onDelete: () => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={`Options for ${name}`}><Ellipsis /></Button></DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={onEdit}><Pencil />Edit</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onArchive}><Archive />Let it rest</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onDelete}><Trash2 />Delete</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function HabitRow({ habit, logs, onEdit }: { habit: Habit; logs: HabitLog[]; onEdit: () => void }) {
+  const { now, today } = useWorldMood();
+  const [confirm, setConfirm] = useState(false);
+  const save = useAction(useServerFn(saveHabit), { success: `${habit.name} is resting` });
+  const remove = useAction(useServerFn(deleteHabit), { success: "Habit removed" });
+  const dates = logs.filter((log) => log.habit_id === habit.id).map((log) => log.log_date);
+  const count = getWeekCount(dates, now);
+  const run = getCurrentRun(dates, today);
+  return (
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 py-5 md:grid-cols-[minmax(0,1fr)_19rem_auto]">
+      <div className="min-w-0">
+        <h3 className="flex items-center gap-2.5 text-lg font-semibold"><span className={cn("size-4 shrink-0 rounded-full", TINT[habit.color])} aria-hidden="true" /><span className="min-w-0 break-words">{habit.name}</span></h3>
+        <p className="mt-1 text-sm text-ink-soft">{categoryLabel(habit.category)}. {count >= habit.weekly_goal ? `Your ${habit.weekly_goal} for this week, done` : `${count} of ${habit.weekly_goal} this week`}{run > 1 ? `, ${run} days in a row` : dates.length > 0 ? `, best run ${getBestStreak(dates)}` : ""}.</p>
+      </div>
+      <div className="max-md:col-span-2 max-md:row-start-2"><HabitWeek habit={habit} logs={logs} /></div>
+      <RowMenu name={habit.name} onEdit={onEdit} onArchive={() => save.mutate({ ...habitValues(habit), archived: true })} onDelete={() => setConfirm(true)} />
+      <ConfirmDelete open={confirm} onOpenChange={setConfirm} title={`Delete ${habit.name}?`} line="Its check-ins go too. If you only want a break, let it rest instead. Your stars stay either way." onConfirm={() => remove.mutate({ id: habit.id })} />
+    </li>
+  );
+}
+
+function SkillCard({ skill, sessions, onEdit, onAddSubskill, onLog, onProof }: { skill: Skill; sessions: SkillSession[]; onEdit: () => void; onAddSubskill: () => void; onLog: () => void; onProof: () => void }) {
+  const { now } = useWorldMood();
+  const [confirm, setConfirm] = useState(false);
+  const save = useAction(useServerFn(saveSkill), { success: `${skill.name} is resting` });
+  const remove = useAction(useServerFn(deleteSkill), { success: "Skill removed" });
+  const undo = useAction(useServerFn(deleteSkillSession), { success: "Session removed" });
+  const week = new Set(getWeekDateKeys(now));
+  const minutes = sessions.filter((row) => week.has(row.session_date)).reduce((sum, row) => sum + row.minutes, 0);
+  const total = sessions.reduce((sum, row) => sum + row.minutes, 0);
+  return (
+    <li className="rounded-3xl bg-card p-5 shadow-lift sm:p-6">
+      <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="text-lg font-semibold break-words">{skill.name}</h3><p className="text-sm text-ink-soft">{categoryLabel(skill.category)}{total > 0 && `. ${formatMinutes(total)} in all`}</p></div><RowMenu name={skill.name} onEdit={onEdit} onArchive={() => save.mutate({ ...skillValues(skill), archived: true })} onDelete={() => setConfirm(true)} /></div>
+      <div className="mt-4 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`${skill.name} this week`} aria-valuemin={0} aria-valuemax={skill.weekly_goal_minutes} aria-valuenow={Math.min(minutes, skill.weekly_goal_minutes)}><div className="h-full rounded-full bg-lavender-deep transition-[width] duration-500" style={{ width: `${Math.min(100, (minutes / skill.weekly_goal_minutes) * 100)}%` }} /></div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="text-sm">{formatMinutes(minutes)} of {formatMinutes(skill.weekly_goal_minutes)} this week</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="ghost" onClick={onProof}>Milestones</Button><Button size="sm" variant="ghost" onClick={onAddSubskill}>Add subskill</Button><Button size="sm" variant="secondary" onClick={onLog} aria-label={`Log time for ${skill.name}`}><Plus />Log time</Button></div></div>
+      {sessions.length > 0 && <ul className="mt-4 border-t border-border pt-2 text-sm">{sessions.slice(0, 3).map((session) => <li key={session.id} className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-ink-soft">{format(parseLocalDate(session.session_date), "MMM d")}, {formatMinutes(session.minutes)}{session.note && `: ${session.note}`}</span><Button variant="ghost" size="icon" aria-label={`Remove ${session.minutes} minute session`} disabled={undo.isPending} onClick={() => undo.mutate({ id: session.id })}><X /></Button></li>)}</ul>}
+      <ConfirmDelete open={confirm} onOpenChange={setConfirm} title={`Delete ${skill.name}?`} line="Its sessions go too. If you only want a break, let it rest instead. Your stars stay either way." onConfirm={() => remove.mutate({ id: skill.id })} />
+    </li>
+  );
+}
+
+function RestingRow({ item }: { item: Habit | Skill }) {
+  const habit = useAction(useServerFn(saveHabit), { success: `Welcome back, ${item.name}` });
+  const skill = useAction(useServerFn(saveSkill), { success: `Welcome back, ${item.name}` });
+  return <li className="flex items-center justify-between gap-3 py-2"><span className="min-w-0 truncate">{item.name}</span><Button variant="ghost" size="sm" onClick={() => ("weekly_goal" in item ? habit.mutate({ ...habitValues(item), archived: false }) : skill.mutate({ ...skillValues(item), archived: false }))}><ArchiveRestore />Bring back</Button></li>;
+}
+
+function FormFrame({ title, line, busy, onDone, onSubmit, children }: { title: string; line: string; busy: boolean; onDone: () => void; onSubmit: () => void; children: React.ReactNode }) {
+  return (
+    <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-3xl">
+      <DialogHeader className="text-left"><DialogTitle className="display-title text-3xl">{title}</DialogTitle><DialogDescription>{line}</DialogDescription></DialogHeader>
+      <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>{children}<div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onDone}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button></div></form>
+    </DialogContent>
+  );
+}
+
+function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void }) {
+  const [name, setName] = useState(habit?.name ?? "");
+  const [category, setCategory] = useState(() => asCategory(habit?.category ?? "wellbeing"));
+  const [goal, setGoal] = useState(String(habit?.weekly_goal ?? 3));
+  const [color, setColor] = useState(() => asColor(habit?.color ?? "sage"));
+  const save = useAction(useServerFn(saveHabit), { success: habit ? "Habit updated" : "Planted", onDone });
+  return (
+    <FormFrame title={habit ? "Edit habit" : "A new habit"} line="Keep it small enough for a tired day." busy={save.isPending} onDone={onDone} onSubmit={() => save.mutate({ ...(habit ? { id: habit.id } : {}), name, category, weeklyGoal: Number(goal), color })}>
+      <Field label="Name">{(id) => <Input id={id} required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Kind">{(id) => <Choice id={id} value={category} onChange={setCategory} options={CATEGORIES} />}</Field>
+        <Field label="Days a week">{(id) => <Choice id={id} value={goal} onChange={setGoal} options={["1", "2", "3", "4", "5", "6", "7"].map((key) => ({ key, label: key }))} />}</Field>
+      </div>
+      <ColorPicker legend="Colour" value={color} onChange={setColor} />
+    </FormFrame>
+  );
+}
+
+function SkillForm({ skill, trackKey, parentId, onDone }: { skill: Skill | null; trackKey?: string | undefined; parentId?: string | undefined; onDone: () => void }) {
+  const selectedTrack = SKILL_TRACKS.find((track) => track.key === (skill?.track ?? trackKey));
+  const [name, setName] = useState(skill?.name ?? (parentId ? selectedTrack?.subskills[0] : selectedTrack?.name) ?? "");
+  const [category, setCategory] = useState(() => asCategory(skill?.category ?? (selectedTrack?.category ?? "learning")));
+  const [goal, setGoal] = useState(String(skill?.weekly_goal_minutes ?? 120));
+  const save = useAction(useServerFn(saveSkill), { success: skill ? "Skill updated" : "A space is ready on the shelf", onDone });
+  return (
+    <FormFrame title={skill ? "Edit skill" : "A new skill"} line="Something you'd enjoy getting a little better at." busy={save.isPending} onDone={onDone} onSubmit={() => save.mutate({ ...(skill ? { id: skill.id } : {}), name, category, weeklyGoalMinutes: Number(goal), track: skill?.track ?? trackKey ?? null, parentId: skill?.parent_id ?? parentId ?? null })}>
+      {parentId && selectedTrack && <div><p className="mb-2 text-sm font-medium">Suggested subskills</p><div className="flex flex-wrap gap-2">{selectedTrack.subskills.map((item) => <Button key={item} type="button" size="sm" variant={name === item ? "default" : "outline"} onClick={() => setName(item)}>{item}</Button>)}</div></div>}
+      <Field label={parentId ? "Subskill name" : "Name"}>{(id) => <Input id={id} required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Kind">{(id) => <Choice id={id} value={category} onChange={setCategory} options={CATEGORIES} />}</Field>
+        <Field label="Minutes a week">{(id) => <Input id={id} type="number" inputMode="numeric" required min={15} max={10080} value={goal} onChange={(event) => setGoal(event.target.value)} />}</Field>
+      </div>
+    </FormFrame>
+  );
+}
+
+function SessionForm({ skill, onDone }: { skill: Skill; onDone: () => void }) {
+  const { today } = useWorldMood();
+  const [minutes, setMinutes] = useState("20");
+  const [date, setDate] = useState(today);
+  const [note, setNote] = useState("");
+  const save = useAction(useServerFn(logSkillSession), { success: "A new book for the study", onDone });
+  return (
+    <FormFrame title={skill.name} line="How long did you spend with it?" busy={save.isPending} onDone={onDone} onSubmit={() => save.mutate({ skillId: skill.id, sessionDate: date, minutes: Number(minutes), note })}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Minutes">{(id) => <Input id={id} type="number" inputMode="numeric" required min={1} max={600} value={minutes} onChange={(event) => setMinutes(event.target.value)} />}</Field>
+        <Field label="Date">{(id) => <Input id={id} type="date" required max={today} value={date} onChange={(event) => setDate(event.target.value)} />}</Field>
+      </div>
+      <Field label="Note (optional)">{(id) => <Input id={id} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} />}</Field>
+    </FormFrame>
+  );
+}

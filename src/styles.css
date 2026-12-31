@@ -1,0 +1,315 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-google: "Google Sans", "DM Sans", sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-blush: var(--blush);
+  --color-blush-deep: var(--blush-deep);
+  --color-sage: var(--sage);
+  --color-sage-deep: var(--sage-deep);
+  --color-lavender: var(--lavender);
+  --color-lavender-deep: var(--lavender-deep);
+  --color-butter: var(--butter);
+  --color-butter-deep: var(--butter-deep);
+  --color-sky: var(--sky);
+  --color-sky-deep: var(--sky-deep);
+  --color-peach: var(--peach);
+  --color-rose: var(--rose);
+  --color-ink-soft: var(--ink-soft);
+  --color-peach-deep: var(--peach-deep);
+  --shadow-lift: var(--shadow-lift);
+}
+
+:root {
+  --radius: 1rem;
+  --background: oklch(0.974 0.018 88);
+  --foreground: oklch(0.31 0.035 48);
+  --card: oklch(0.992 0.009 88);
+  --card-foreground: oklch(0.31 0.035 48);
+  --popover: oklch(0.992 0.009 88);
+  --popover-foreground: oklch(0.31 0.035 48);
+  --primary: oklch(0.47 0.075 154);
+  --primary-foreground: oklch(0.985 0.01 90);
+  --secondary: oklch(0.9 0.04 315);
+  --secondary-foreground: oklch(0.36 0.045 315);
+  --muted: oklch(0.935 0.02 85);
+  --muted-foreground: oklch(0.5 0.03 55);
+  --accent: oklch(0.91 0.045 20);
+  --accent-foreground: oklch(0.39 0.055 25);
+  --destructive: oklch(0.55 0.15 25);
+  --destructive-foreground: oklch(0.985 0.01 90);
+  --border: oklch(0.86 0.025 70);
+  --input: oklch(0.84 0.025 70);
+  --ring: oklch(0.55 0.07 154);
+  --chart-1: oklch(0.63 0.09 154);
+  --chart-2: oklch(0.75 0.09 30);
+  --chart-3: oklch(0.67 0.08 315);
+  --chart-4: oklch(0.78 0.1 90);
+  --chart-5: oklch(0.72 0.08 230);
+  --sidebar: oklch(0.965 0.02 85);
+  --sidebar-foreground: oklch(0.31 0.035 48);
+  --sidebar-primary: oklch(0.47 0.075 154);
+  --sidebar-primary-foreground: oklch(0.985 0.01 90);
+  --sidebar-accent: oklch(0.91 0.045 20);
+  --sidebar-accent-foreground: oklch(0.39 0.055 25);
+  --sidebar-border: oklch(0.86 0.025 70);
+  --sidebar-ring: oklch(0.55 0.07 154);
+
+  --cream: oklch(0.974 0.018 88);
+  --paper: oklch(0.992 0.009 88);
+  --blush: oklch(0.89 0.055 20);
+  --blush-deep: oklch(0.56 0.1 20);
+  --sage: oklch(0.86 0.065 145);
+  --sage-deep: oklch(0.47 0.075 154);
+  --lavender: oklch(0.88 0.055 315);
+  --lavender-deep: oklch(0.52 0.08 315);
+  --butter: oklch(0.92 0.09 90);
+  --butter-deep: oklch(0.58 0.1 75);
+  --sky: oklch(0.88 0.055 230);
+  --sky-deep: oklch(0.5 0.075 235);
+  --peach: oklch(0.9 0.06 55);
+  --rose: oklch(0.77 0.09 20);
+  --ink-soft: oklch(0.5 0.03 55);
+  --peach-deep: oklch(0.6 0.1 50);
+  --shadow-lift: 0 18px 40px -26px oklch(0.38 0.05 55 / 0.5);
+}
+
+:root {
+  --w-sky-top: oklch(0.89 0.045 232);
+  --w-sky-low: oklch(0.96 0.03 70);
+  --w-hill-far: oklch(0.87 0.045 160);
+  --w-hill: oklch(0.82 0.065 142);
+  --w-grass: oklch(0.77 0.08 138);
+  --w-leaf: oklch(0.62 0.09 145);
+  --w-leaf-dark: oklch(0.5 0.08 150);
+  --w-roof: oklch(0.72 0.085 22);
+  --w-roof-dark: oklch(0.63 0.09 22);
+  --w-frame: oklch(0.97 0.018 80);
+  --w-frame-edge: oklch(0.87 0.03 70);
+  --w-wood: oklch(0.76 0.065 65);
+  --w-wood-light: oklch(0.85 0.05 72);
+  --w-wood-dark: oklch(0.58 0.065 52);
+  --w-floor: oklch(0.84 0.05 68);
+  --w-glass: oklch(0.91 0.04 225);
+  --w-skin: oklch(0.89 0.045 58);
+  --w-hair: oklch(0.52 0.065 42);
+  --w-hair-dark: oklch(0.44 0.06 40);
+  --w-hair-light: oklch(0.65 0.07 48);
+  --w-ink: oklch(0.31 0.035 48);
+  --w-gold: oklch(0.86 0.13 88);
+  --w-soil: oklch(0.54 0.055 50);
+  --w-shadow: oklch(0.4 0.05 60 / 0.2);
+  --w-cloud: oklch(0.99 0.008 85 / 0.85);
+  --w-night: oklch(0.56 0.085 288);
+}
+.world-scene.world-night {
+  --w-sky-top: oklch(0.34 0.065 278);
+  --w-sky-low: oklch(0.58 0.07 320);
+  --w-hill-far: oklch(0.45 0.045 200);
+  --w-hill: oklch(0.41 0.05 170);
+  --w-grass: oklch(0.38 0.05 160);
+  --w-leaf: oklch(0.47 0.065 155);
+  --w-leaf-dark: oklch(0.37 0.05 165);
+  --w-roof: oklch(0.52 0.07 5);
+  --w-roof-dark: oklch(0.44 0.07 0);
+  --w-frame: oklch(0.8 0.03 330);
+  --w-frame-edge: oklch(0.62 0.04 320);
+  --w-glass: oklch(0.38 0.07 275);
+  --w-soil: oklch(0.38 0.04 40);
+  --w-cloud: oklch(0.75 0.04 310 / 0.3);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.24 0.025 55);
+  --foreground: oklch(0.94 0.015 85);
+  --card: oklch(0.29 0.025 55);
+  --card-foreground: oklch(0.94 0.015 85);
+  --popover: oklch(0.29 0.025 55);
+  --popover-foreground: oklch(0.94 0.015 85);
+  --primary: oklch(0.75 0.08 150);
+  --primary-foreground: oklch(0.25 0.025 55);
+  --secondary: oklch(0.38 0.04 315);
+  --secondary-foreground: oklch(0.94 0.015 85);
+  --muted: oklch(0.34 0.025 55);
+  --muted-foreground: oklch(0.75 0.02 70);
+  --accent: oklch(0.4 0.045 20);
+  --accent-foreground: oklch(0.94 0.015 85);
+  --border: oklch(0.45 0.025 55);
+  --input: oklch(0.45 0.025 55);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    background-image: radial-gradient(oklch(0.72 0.03 65 / 0.08) 0.65px, transparent 0.65px);
+    background-size: 13px 13px;
+  }
+  button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+  ::selection { background: var(--color-blush); color: var(--foreground); }
+}
+
+@layer components {
+  .storybook-card {
+    background: color-mix(in oklab, var(--card) 94%, var(--blush));
+    border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
+    box-shadow: 0 12px 34px -22px oklch(0.38 0.05 55 / 0.42), 0 2px 0 oklch(1 0 0 / 0.55) inset;
+  }
+  .soft-inset {
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.6), inset 0 -8px 20px oklch(0.55 0.04 55 / 0.04);
+  }
+  .display-title {
+    font-family: var(--font-display);
+    letter-spacing: -0.035em;
+    font-weight: 600;
+  }
+  .eyebrow {
+    font-size: 0.69rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--color-sage-deep);
+  }
+  :where(.world-scene *) { transition: fill 900ms ease; }
+  .room-hotspot { cursor: pointer; outline: none; }
+  .room-hotspot .room-glow { transition: opacity 220ms ease, transform 220ms ease; transform-origin: center; }
+  .room-hotspot:hover .room-glow, .room-hotspot:focus-visible .room-glow { opacity: 0.45; transform: scale(1.025); }
+  .room-hotspot:focus-visible .room-focus { stroke: var(--color-ring); stroke-width: 5; }
+  .room-hotspot .room-focus { opacity: 0; transition: opacity 180ms ease; }
+  .room-hotspot:hover .room-focus, .room-hotspot:focus-visible .room-focus { opacity: 1; }
+  .room-hotspot .room-tag { transition: transform 220ms ease; }
+  .room-hotspot:hover .room-tag, .room-hotspot:focus-visible .room-tag { transform: translateY(-3px); }
+  .sky-time-wash { fill: transparent; opacity: .28; pointer-events: none; transition: fill 900ms ease, opacity 900ms ease; }
+  .world-morning .sky-time-wash { fill: #f5b7a4; opacity: .22; }
+  .world-afternoon .sky-time-wash { fill: #f6df9e; opacity: .10; }
+  .world-evening .sky-time-wash { fill: #b8a4cf; opacity: .30; }
+  .world-night .sky-time-wash { fill: #46517e; opacity: .35; }
+  .night-veil { opacity: 0; transition: opacity 900ms ease; pointer-events: none; }
+  .window-light { opacity: 0; transition: opacity 900ms ease; pointer-events: none; }
+  .night-only { opacity: 0; transition: opacity 900ms ease; }
+  .day-only { opacity: 1; transition: opacity 900ms ease; }
+  .world-night .night-veil { opacity: 0.85; mix-blend-mode: multiply; }
+  .world-night .window-light { opacity: 1; }
+  .world-night .night-only { opacity: 1; }
+  .world-night .day-only { opacity: 0; }
+  .character-wander { animation: character-wander 7.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+  .character-breathe { animation: character-breathe 4.5s ease-in-out infinite; transform-origin: center bottom; }
+  .character-celebrate { animation: character-celebrate 900ms ease-in-out 2; transform-origin: center bottom; }
+  .float-soft { animation: float-soft 5s ease-in-out infinite; }
+  .twinkle { animation: twinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .twinkle:nth-child(2n) { animation-delay: 900ms; }
+  .twinkle:nth-child(3n) { animation-delay: 1600ms; }
+  .doll-blink { animation: doll-blink 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .steam { animation: float-soft 3s ease-in-out infinite; }
+  .droplets { animation: droplets 1.4s ease-in infinite; }
+  .drift { animation: drift 38s ease-in-out infinite alternate; }
+  .sway { animation: sway 5.5s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
+  .sway-up { animation: sway 4.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+  .flutter { animation: flutter 7s ease-in-out infinite; }
+  .appear { animation: appear 500ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+  .washi {
+    position: absolute; top: -0.6rem; left: 50%; width: 5.5rem; height: 1.3rem;
+    transform: translateX(-50%) rotate(-2deg); opacity: 0.85;
+    background-image: repeating-linear-gradient(115deg, oklch(1 0 0 / 0.4) 0 6px, transparent 6px 13px);
+  }
+  .ruled {
+    background-image: repeating-linear-gradient(transparent 0 1.93rem, color-mix(in oklab, var(--sky) 60%, transparent) 1.93rem 2rem);
+    line-height: 2rem;
+  }
+  .mobile-safe-bottom { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+}
+
+@keyframes character-wander {
+  0%, 100% { translate: 0 0; }
+  18% { translate: 5px 0; }
+  36% { translate: 9px -1px; }
+  54% { translate: 3px 0; }
+  72% { translate: -5px 0; }
+}
+@keyframes character-breathe {
+  0%, 100% { transform: translateY(0) rotate(-0.5deg); }
+  50% { transform: translateY(-4px) rotate(0.5deg); }
+}
+@keyframes character-celebrate {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-14px) rotate(-3deg); }
+  70% { transform: translateY(-5px) rotate(3deg); }
+}
+@keyframes doll-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes droplets { from { opacity: 1; transform: translateY(-3px); } to { opacity: 0; transform: translateY(9px); } }
+@keyframes drift { from { transform: translateX(-20px); } to { transform: translateX(46px); } }
+@keyframes sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+@keyframes flutter { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(-26px, -22px); } 66% { transform: translate(14px, -34px); } }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
