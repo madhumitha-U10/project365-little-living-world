@@ -81,8 +81,11 @@ function HomePage() {
         </div>
       </section>
 
-      <aside aria-label="Today" className="relative space-y-6 self-start rounded-2xl bg-card p-6 shadow-lift lg:mt-16">
+      <aside aria-label="Today" className="storybook-card soft-inset relative space-y-6 self-start rounded-[1.6rem] p-6 lg:mt-16">
         <span className="washi bg-rose" aria-hidden="true" />
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-sage-deep">
+          <span aria-hidden="true">✿</span> Little notes from today <span aria-hidden="true">✧</span>
+        </div>
         <div>
           <p className="text-sm text-ink-soft">{now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
           <p className="display-title mt-1 text-3xl">{day < 1 ? `${1 - day} ${day === 0 ? "day" : "days"} to go` : day > JOURNEY_DAYS ? "A full year" : `Day ${day}`}{day >= 1 && day <= JOURNEY_DAYS && <span className="font-sans text-base font-normal tracking-normal text-ink-soft"> of 365</span>}</p>
