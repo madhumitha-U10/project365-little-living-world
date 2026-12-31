@@ -63,24 +63,47 @@ function RewardsPage() {
           <p className="mt-4 text-sm">Journal page 5, skill session 4, reflection 4, habit check-in 3, memory 3</p>
         </div>
       </section>
-      <div className="space-y-12">
-        {GROUPS.map((group) => (
-          <section key={group.key} aria-labelledby={`room-${group.key}`}>
-            <h2 id={`room-${group.key}`} className="display-title mb-4 text-2xl">{group.name}</h2>
-            <ul className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
-              {data.rewards.filter((reward) => reward.room === group.key).sort((a, b) => a.required_stars - b.required_stars).map((reward) => {
-                const open = unlocked.has(reward.key);
-                return (
-                  <li key={reward.key} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-b border-border/70 py-4">
-                    <button type="button" onClick={() => setSelected(reward)} aria-label={`View story and plan for ${reward.name}`} className={cn("size-20 overflow-hidden rounded-2xl bg-peach text-left focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden sm:size-24", !open && "opacity-55 grayscale-[0.7]")}><RewardPicture rewardKey={reward.key} className="size-full [&_*]:animate-none" /></button>
-                    <div className="min-w-0"><button type="button" onClick={() => setSelected(reward)} className="text-left font-semibold underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:decoration-current">{reward.name}</button><p className="text-sm text-pretty text-ink-soft">{reward.description}</p><button type="button" onClick={() => setSelected(reward)} className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-sage-deep">{open ? "Why you earned it" : "See the plan"}<ArrowRight className="size-3" /></button></div>
-                    {open ? <Switch aria-label={`Place ${reward.name}`} checked={placed.has(reward.key)} disabled={place.isPending} onCheckedChange={(active) => place.mutate({ rewardKey: reward.key, room: group.key, active })} /> : <span className="flex items-center gap-1 text-sm font-medium whitespace-nowrap"><Lock className="size-3.5" aria-hidden="true" />{reward.required_stars}<span className="sr-only"> stars to unlock</span></span>}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
+      <div className="space-y-14">
+        {GROUPS.map((group, groupIndex) => {
+          const roomRewards = data.rewards.filter((reward) => reward.room === group.key).sort((a, b) => a.required_stars - b.required_stars);
+          if (roomRewards.length === 0) return null;
+          return (
+            <section key={group.key} aria-labelledby={`room-${group.key}`}>
+              <div className="mb-5 flex items-end justify-between gap-3">
+                <div>
+                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-ink-soft">A little collection</p>
+                  <h2 id={`room-${group.key}`} className="display-title text-3xl">{group.name}</h2>
+                </div>
+                <span className="rounded-full border border-border bg-card/80 px-3 py-1 text-xs text-ink-soft">{roomRewards.filter((reward) => unlocked.has(reward.key)).length} / {roomRewards.length} collected</span>
+              </div>
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {roomRewards.map((reward, index) => {
+                  const open = unlocked.has(reward.key);
+                  const isPlaced = placed.has(reward.key);
+                  const paper = ["bg-peach/70", "bg-lavender/60", "bg-sage/60", "bg-butter/70", "bg-sky/60"][((index + groupIndex) % 5)];
+                  const tilt = ["-rotate-[1.2deg]", "rotate-[1deg]", "-rotate-[0.5deg]", "rotate-[1.5deg]", "rotate-0"][index % 5];
+                  return (
+                    <li key={reward.key} className={cn("group relative rounded-[1.65rem] border border-w-frame-edge/30 p-3 shadow-lift transition duration-300 hover:-translate-y-1 hover:rotate-0 hover:shadow-lg", paper, tilt, !open && "opacity-[0.82]")}>
+                      <span aria-hidden="true" className="absolute left-1/2 top-1 z-10 h-4 w-12 -translate-x-1/2 -rotate-2 rounded-sm border border-white/60 bg-card/75 shadow-sm" />
+                      <button type="button" onClick={() => setSelected(reward)} aria-label={`View story and plan for ${reward.name}`} className="block w-full text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring">
+                        <div className={cn("relative mx-auto mt-2 grid aspect-[5/4] w-full place-items-center overflow-hidden rounded-[1.25rem] border border-white/60 bg-card/55", !open && "grayscale-[0.45]")}>
+                          <RewardPicture rewardKey={reward.key} className="h-full w-full p-2 transition-transform duration-500 group-hover:scale-105 [&_*]:animate-none" />
+                          {open ? <span className="absolute bottom-2 right-2 rounded-full border border-white/70 bg-card/90 px-2.5 py-1 text-[10px] font-semibold text-sage-deep">✦ Collected</span> : <span className="absolute bottom-2 right-2 rounded-full bg-card/90 px-2.5 py-1 text-[10px] font-semibold text-ink-soft"><Lock className="mr-1 inline size-3" /> {reward.required_stars} stars</span>}
+                        </div>
+                        <div className="px-1 pb-1 pt-3">
+                          <p className="display-title text-xl leading-tight">{reward.name}</p>
+                          <p className="mt-1 line-clamp-2 min-h-10 text-xs leading-relaxed text-ink-soft">{reward.description}</p>
+                          <p className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-sage-deep">{open ? "Open its little story" : "Peek at your next-step plan"} <ArrowRight className="size-3" /></p>
+                        </div>
+                      </button>
+                      {open && <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-white/60 bg-card/55 px-3 py-2"><span className="text-xs font-medium">{isPlaced ? "In your dollhouse" : "Ready to decorate"}</span><Switch aria-label={`Place ${reward.name}`} checked={isPlaced} disabled={place.isPending} onCheckedChange={(active) => place.mutate({ rewardKey: reward.key, room: group.key, active })} /></div>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
       </div>
       <Dialog open={selected !== null} onOpenChange={(open) => { if (!open) setSelected(null); }}>
         {selected && <DialogContent className="max-h-[90dvh] max-w-xl overflow-y-auto rounded-3xl">
