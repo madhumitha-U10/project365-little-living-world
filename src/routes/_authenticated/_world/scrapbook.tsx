@@ -34,7 +34,7 @@ function ScrapbookPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader title="Postcards" line={complete ? "Your year is complete. Every symbol now tells you what it meant." : "Each finished month sends you a postcard with a mystery symbol. Their meanings open after 365 days."} />
+      <PageHeader title="Postcards" line={complete ? "Your year, collected in one place." : "A mystery postcard for every finished month. The symbols unlock at day 365."} />
       {complete && data.cards.length > 0 && (
         <section aria-label="Your year, revealed" className="mb-10 rounded-3xl bg-lavender p-6">
           <h2 className="display-title text-2xl">What your year was saying</h2>
