@@ -65,6 +65,27 @@ export function WhimsicalDetails() {
         {flower(150,180,"var(--rose)",.9)}{flower(182,168,"var(--butter-deep)",.7)}
         {sparkle(282,104,.8)}{sparkle(320,166,.55,"var(--rose)")}
       </g>
+      {/* warm fairy-light garlands inspired by a tiny illuminated storybook dollhouse */}
+      <g className="fairy-garland" fill="none" stroke="var(--w-gold)" strokeWidth="2" opacity=".9">
+        <path d="M248 112Q500 166 752 112" strokeDasharray="2 4" />
+        <path d="M228 286Q500 316 772 286" strokeDasharray="2 4" />
+        <path d="M228 492Q500 520 772 492" strokeDasharray="2 4" />
+      </g>
+      <g className="fairy-bulbs">
+        {Array.from({length:13},(_,i)=><circle key={`roof-${i}`} cx={260+i*40} cy={118+Math.sin(i/12*Math.PI)*43} r="4.2" fill="var(--butter)" stroke="var(--w-gold)" strokeWidth="1.4" />)}
+        {Array.from({length:15},(_,i)=><circle key={`middle-${i}`} cx={242+i*37} cy={289+Math.sin(i/14*Math.PI)*15} r="3.5" fill="var(--rose)" stroke="var(--paper)" strokeWidth="1" />)}
+        {Array.from({length:15},(_,i)=><circle key={`lower-${i}`} cx={242+i*37} cy={495+Math.sin(i/14*Math.PI)*15} r="3.5" fill="var(--butter)" stroke="var(--paper)" strokeWidth="1" />)}
+      </g>
+      {/* miniature hanging plants, framed keepsakes and cosy room details */}
+      <g opacity=".9">
+        <path d="M286 278v-22m-8 8q8-14 16 0" stroke="var(--w-wood-dark)" strokeWidth="2" fill="none" />
+        <path d="M278 264q-9-9-10 1q5 8 10-1m8 0q9-9 10 1q-5 8-10-1" fill="var(--w-leaf)" />
+        <path d="M704 476v-18m-8 8q8-14 16 0" stroke="var(--w-wood-dark)" strokeWidth="2" fill="none" />
+        <path d="M696 466q-9-9-10 1q5 8 10-1m8 0q9-9 10 1q-5 8-10-1" fill="var(--w-leaf)" />
+        <rect x="608" y="318" width="26" height="30" rx="2" fill="var(--paper)" stroke="var(--w-gold)" strokeWidth="2" />
+        <path d="M613 341q8-15 16 0" fill="none" stroke="var(--rose)" strokeWidth="2" />
+        {flower(621,330,"var(--rose)",.48)}
+      </g>
       {/* subtle hand-illustrated glints across the house */}
       <g>{[[192,248],[804,248],[205,476],[794,478],[196,700],[796,700],[500,244],[788,112]].map(([x,y],i)=>sparkle(x,y,i%2?.48:.65,i%3?"var(--w-gold)":"var(--rose)"))}</g>
     </g>
