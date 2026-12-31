@@ -46,16 +46,16 @@ function GrowthPage() {
   const skills = data.skills.filter((skill) => !skill.archived);
   const resting = [...data.habits.filter((habit) => habit.archived), ...data.skills.filter((skill) => skill.archived)];
   return (
-    <div className="mx-auto max-w-5xl">
-      <PageHeader title="My Tasks" line="Skills to learn and habits to practise, together in one place." />
+    <div className="mx-auto max-w-5xl pb-10">
+      <PageHeader title="My Little Task Garden" line="A gentle place for the skills you are growing and the habits you are tending." />\n      <div className="relative mb-8 overflow-hidden rounded-[2rem] border border-[#eadccf] bg-gradient-to-br from-[#fff8ed] via-[#f9edf2] to-[#edf3e8] px-6 py-6 shadow-sm sm:px-8"><span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-8 rotate-12 text-7xl opacity-20">✿</span><p className="font-serif text-xl text-[#755b63]">Little steps make lovely things grow.</p><p className="mt-2 max-w-xl text-sm leading-6 text-[#806e70]">Choose a small task, give it a little time, and let your progress bloom at its own pace.</p></div>
       <GrowthCharts habitLogs={data.habitLogs} skillSessions={data.skillSessions} />
-      <section aria-labelledby="habits">
-        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="habits" className="display-title text-3xl">Habits</h2><Button onClick={() => setOpen({ kind: "habit", item: null })}><Plus />Add a habit</Button></div>
-        {habits.length === 0 ? <Empty activity="gardening" title="Plant something small" line="A glass of water, a short walk, a page before bed. Each check-in blooms in your garden." /> : <ul className="divide-y divide-border rounded-3xl bg-card px-5 shadow-lift sm:px-7">{habits.map((habit) => <HabitRow key={habit.id} habit={habit} logs={data.habitLogs} onEdit={() => setOpen({ kind: "habit", item: habit })} />)}</ul>}
+      <section aria-labelledby="habits" className="rounded-[2rem] border border-[#eee2d7] bg-[#fffdf9] p-5 shadow-sm sm:p-7">
+        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="habits" className="display-title text-3xl text-[#765b63]">Daily little rituals</h2><Button onClick={() => setOpen({ kind: "habit", item: null })}><Plus />Add a habit</Button></div>
+        {habits.length === 0 ? <Empty activity="gardening" title="Plant something small" line="A glass of water, a short walk, a page before bed. Each check-in blooms in your garden." /> : <ul className="divide-y divide-[#eee5dc] rounded-3xl border border-[#f0e8df] bg-white/85 px-5 shadow-sm sm:px-7">{habits.map((habit) => <HabitRow key={habit.id} habit={habit} logs={data.habitLogs} onEdit={() => setOpen({ kind: "habit", item: habit })} />)}</ul>}
       </section>
-      <section aria-labelledby="skills" className="mt-14">
-        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="skills" className="display-title text-3xl">Skills</h2><Button onClick={() => setOpen({ kind: "skill", item: null })}><Plus />Add a skill</Button></div>
-        <div className="mb-5 rounded-2xl border border-border bg-card p-4">
+      <section aria-labelledby="skills" className="mt-8 rounded-[2rem] border border-[#e5e1ed] bg-gradient-to-br from-[#fffdfb] to-[#f5f0fa] p-5 shadow-sm sm:p-7">
+        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="skills" className="display-title text-3xl text-[#695d7c]">Things I am learning</h2><Button onClick={() => setOpen({ kind: "skill", item: null })}><Plus />Add a skill</Button></div>
+        <div className="mb-5 rounded-2xl border border-[#e8dfec] bg-white/80 p-4">
           <p className="mb-3 text-sm font-medium">Explore a skill shelf — choose only what interests you.</p>
           <div className="flex flex-wrap gap-2">{SKILL_TRACKS.map((track) => <Button key={track.key} type="button" size="sm" variant="outline" onClick={() => setOpen({ kind: "skill", item: null, track: track.key })}>{track.name}</Button>)}</div>
         </div>
@@ -122,7 +122,7 @@ function SkillCard({ skill, sessions, onEdit, onAddSubskill, onLog, onProof }: {
   const minutes = sessions.filter((row) => week.has(row.session_date)).reduce((sum, row) => sum + row.minutes, 0);
   const total = sessions.reduce((sum, row) => sum + row.minutes, 0);
   return (
-    <li className="rounded-3xl bg-card p-5 shadow-lift sm:p-6">
+    <li className="rounded-3xl border border-[#eee5f0] bg-white/90 p-5 shadow-sm sm:p-6">
       <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="text-lg font-semibold break-words">{skill.name}</h3><p className="text-sm text-ink-soft">{categoryLabel(skill.category)}{total > 0 && `. ${formatMinutes(total)} in all`}</p></div><RowMenu name={skill.name} onEdit={onEdit} onArchive={() => save.mutate({ ...skillValues(skill), archived: true })} onDelete={() => setConfirm(true)} /></div>
       <div className="mt-4 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`${skill.name} this week`} aria-valuemin={0} aria-valuemax={skill.weekly_goal_minutes} aria-valuenow={Math.min(minutes, skill.weekly_goal_minutes)}><div className="h-full rounded-full bg-lavender-deep transition-[width] duration-500" style={{ width: `${Math.min(100, (minutes / skill.weekly_goal_minutes) * 100)}%` }} /></div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="text-sm">{formatMinutes(minutes)} of {formatMinutes(skill.weekly_goal_minutes)} this week</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="ghost" onClick={onProof}>Milestones</Button><Button size="sm" variant="ghost" onClick={onAddSubskill}>Add subskill</Button><Button size="sm" variant="secondary" onClick={onLog} aria-label={`Log time for ${skill.name}`}><Plus />Log time</Button></div></div>
