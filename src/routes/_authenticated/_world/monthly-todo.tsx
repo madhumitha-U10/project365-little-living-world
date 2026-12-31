@@ -41,7 +41,7 @@ function MonthlyTodoPage() {
   const toggle = (goal: MonthlyGoal) => save.mutate({ id: goal.id, month, kind: goal.kind as "goal" | "mission", title: goal.title, note: goal.note, target: goal.target, progress: goal.progress >= goal.target ? 0 : goal.target, unit: goal.unit });
   return (
     <div className="mx-auto max-w-3xl pb-10">
-      <PageHeader title="My Month in Bloom" line="A gentle little plan for the things that matter." />\n      <div className="mb-6 rounded-[2rem] border border-[#eadccf] bg-gradient-to-br from-[#fff8ed] via-[#f9edf2] to-[#edf3e8] px-6 py-5 shadow-sm"><p className="font-serif text-xl text-[#755b63]">A month full of small possibilities ✿</p><p className="mt-1 text-sm text-[#806e70]">Add your goals and tiny missions, then celebrate each one as it gets done.</p></div>
+      <PageHeader title="My Monthly Plan" line="On the 1st, write what matters this month. Then tick things off as you go." />\n      <div className="mb-6 rounded-[2rem] border border-[#eadccf] bg-gradient-to-br from-[#fff8ed] via-[#f9edf2] to-[#edf3e8] px-6 py-5 shadow-sm"><p className="font-serif text-xl text-[#755b63]">A fresh page for a new month ✿</p><p className="mt-1 text-sm text-[#806e70]">Write your tasks once. Come back whenever you finish something.</p></div>
       <section className="rounded-[2rem] border border-[#eee2d7] bg-[#fffdf9] p-5 shadow-sm sm:p-7">
         <div className="flex items-center justify-between gap-3">
           <Button size="icon" variant="ghost" aria-label="Previous month" onClick={() => setMonthDate((date) => subMonths(date, 1))}><ChevronLeft /></Button>
@@ -56,10 +56,10 @@ function MonthlyTodoPage() {
             <span className="hidden rounded-full bg-muted px-2.5 py-1 text-xs text-ink-soft sm:inline">{goal.kind === "mission" ? "Mission" : "Goal"}</span>
             <Button size="icon" variant="ghost" aria-label={`Delete ${goal.title}`} disabled={remove.isPending} onClick={() => remove.mutate({ id: goal.id })}><Trash2 className="size-4" /></Button>
           </li>)}
-        </ul> : <p className="mt-6 rounded-2xl border border-dashed border-[#dfd2c8] bg-[#fffaf4] p-6 text-center text-sm text-ink-soft">Your month is still open. Add a task below when you are ready.</p>}
+        </ul> : <p className="mt-6 rounded-2xl border border-dashed border-[#dfd2c8] bg-[#fffaf4] p-6 text-center text-sm text-ink-soft">Your month is still open. Add to my list below when you are ready.</p>}
         <form onSubmit={add} className="mt-6 space-y-3 border-t border-[#eee2d7] pt-5">
           <Label htmlFor="monthly-task" className="text-base">Add a task</Label>
-          <Input id="monthly-task" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What would you like to finish this month?" maxLength={140} required />
+          <Input id="monthly-task" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Write a task for this month" maxLength={140} required />
           <Textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder="A small note (optional)" maxLength={1000} rows={2} />
           <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex gap-2"><Button type="button" size="sm" variant={kind === "goal" ? "default" : "outline"} onClick={() => setKind("goal")}>Goal</Button><Button type="button" size="sm" variant={kind === "mission" ? "default" : "outline"} onClick={() => setKind("mission")}>Mission</Button></div><Button type="submit" disabled={save.isPending || !title.trim()}><Plus className="size-4" />Add task</Button></div>
         </form>
