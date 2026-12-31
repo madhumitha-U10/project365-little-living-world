@@ -1,4 +1,5 @@
 import { EvidenceGallery, SkillProof } from "@/components/world/skill-extras";
+import { GrowthCharts } from "@/components/world/growth-charts";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -47,6 +48,7 @@ function GrowthPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader title="Growth" line="Little and often, or now and then. Everything here grows at your pace." />
+      <GrowthCharts habitLogs={data.habitLogs} skillSessions={data.skillSessions} />
       <section aria-labelledby="habits">
         <div className="mb-4 flex items-center justify-between gap-3"><h2 id="habits" className="display-title text-3xl">Habits</h2><Button onClick={() => setOpen({ kind: "habit", item: null })}><Plus />Add a habit</Button></div>
         {habits.length === 0 ? <Empty activity="gardening" title="Plant something small" line="A glass of water, a short walk, a page before bed. Each check-in blooms in your garden." /> : <ul className="divide-y divide-border rounded-3xl bg-card px-5 shadow-lift sm:px-7">{habits.map((habit) => <HabitRow key={habit.id} habit={habit} logs={data.habitLogs} onEdit={() => setOpen({ kind: "habit", item: habit })} />)}</ul>}
