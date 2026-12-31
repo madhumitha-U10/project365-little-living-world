@@ -194,7 +194,7 @@ export function Dollhouse({ world, night, timeOfDay = night ? "night" : "afterno
       <path d="M166 270Q190 206 250 105Q500 -56 750 105Q810 206 834 270Q800 286 766 267Q730 287 694 267Q650 286 610 267Q560 286 520 267Q480 286 440 267Q390 286 350 267Q310 286 270 267Q220 286 166 270Z" fill={`url(#${id}tiles)`} stroke="var(--w-roof-dark)" strokeWidth="5" strokeLinejoin="round" />
       <path d="M198 260Q250 117 280 112H720Q750 117 802 260Z" fill="var(--w-frame)" stroke="var(--w-frame-edge)" strokeWidth="3" />
       <path d="M205 252Q500 286 795 252" fill="none" stroke="var(--rose)" strokeWidth="7" strokeLinecap="round" />
-      {Array.from({ length: 19 }, (_, i) => <g key={`roof-flower-${i}`} className="sway-up" transform={`translate(${230 + i * 30} ${244 + Math.sin(i / 18 * Math.PI) * 9})`}><circle r="4" fill="var(--paper)" /><circle cx="-4" cy="-3" r="3.5" fill="var(--rose)" /><circle cx="4" cy="-3" r="3.5" fill="var(--lavender)" /><circle cy="4" r="3.5" fill="var(--butter)" /></g>}
+      {Array.from({ length: 19 }, (_, i) => <g key={`roof-flower-${i}`} className="sway-up" transform={`translate(${230 + i * 30} ${244 + Math.sin(i / 18 * Math.PI) * 9})`}><circle r="4" fill="var(--paper)" /><circle cx="-4" cy="-3" r="3.5" fill="var(--rose)" /><circle cx="4" cy="-3" r="3.5" fill="var(--lavender)" /><circle cy="4" r="3.5" fill="var(--butter)" /></g>)}
       <rect x="200" y="256" width="600" height="456" rx="24" fill="var(--w-frame)" stroke="var(--w-wood-dark)" strokeWidth="5" />
       <path d="M500 257V712" stroke="var(--w-wood)" strokeWidth="9" opacity=".75" />
       <path d="M216 264h568M216 476h568M216 704h568" stroke="var(--paper)" strokeWidth="4" strokeDasharray="3 9" opacity=".8" />
