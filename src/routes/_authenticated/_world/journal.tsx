@@ -56,7 +56,7 @@ function JournalPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader title="Journal" line="A scrapbook of ordinary days, in your own words."><Button size="lg" onClick={write}><PenLine />Write a page</Button></PageHeader>
+      <PageHeader title="Journal" line="Keep the moments you want to remember."><Button size="lg" onClick={write}><PenLine />Write a page</Button></PageHeader>
 
       {entries.length > 0 && (
         <div className="mb-10 space-y-3">
