@@ -2,6 +2,7 @@ import { useId, type KeyboardEvent, type ReactNode } from "react";
 import { ROOM_INFO, type Activity, type RoomKey, type WorldState } from "@/lib/world";
 import { cn } from "@/lib/utils";
 import { Doll } from "./doll";
+import { WhimsicalDetails } from "./whimsical-details";
 
 const BOOK_COLORS = ["rose", "sage-deep", "butter-deep", "lavender-deep", "sky-deep", "blush-deep"];
 const PETALS = ["rose", "lavender-deep", "w-gold", "blush", "lavender"];
@@ -434,6 +435,8 @@ export function Dollhouse({ world, night, timeOfDay = night ? "night" : "afterno
         )}
         {doll("garden", 74, 284, 1.02)}
       </g>
+
+      <WhimsicalDetails />
 
       {/* ---- hotspots, last so they sit above the drawing ---- */}
       {room("memory", <path d="M212 256L274 110H726L788 256Z" />, { x: tall ? 412 : 442, y: tall ? 236 : 238 })}
