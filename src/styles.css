@@ -342,3 +342,10 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
 .world-scene .fairy-light-string { animation: fairy-glow 3.4s ease-in-out infinite alternate; }
 @keyframes fairy-glow { from { opacity: .72; } to { opacity: 1; filter: drop-shadow(0 0 5px rgba(255,220,135,.8)); } }
 @media (prefers-reduced-motion: reduce) { .book-page-turn { animation: none; } }
+
+/* Living-world illustration: floating achievement gifts and fireflies */
+.world-scene .gift-bob { transform-box: fill-box; transform-origin: center; animation: gift-hover 3.2s ease-in-out infinite; }
+.world-scene .firefly-drift { animation: firefly-float 8s ease-in-out infinite alternate; }
+@keyframes gift-hover { 0%,100% { translate: 0 0; rotate: -2deg; } 50% { translate: 0 -7px; rotate: 2deg; } }
+@keyframes firefly-float { from { translate: -4px 3px; opacity: .55; } to { translate: 7px -8px; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .world-scene .gift-bob, .world-scene .firefly-drift { animation: none; } }
