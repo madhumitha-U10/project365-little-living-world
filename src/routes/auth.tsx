@@ -79,9 +79,20 @@ function AuthPage() {
   async function social(provider: "google" | "lovable") {
     setBusy(true); setError("");
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth` });
-      if (result.error) setError("That sign-in didn't finish. Please try again.");
-      if (result.redirected) return;
+      if (provider === "google") {
+        // Use Supabase OAuth directly on Vercel; the Lovable OAuth broker is only
+        // available when the app is hosted on Lovable.
+        const { error: failure } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: `${window.location.origin}/auth` },
+        });
+        if (failure) setError(explain(failure.message));
+        else return;
+      } else {
+        const result = await lovable.auth.signInWithOAuth("lovable", { redirect_uri: `${window.location.origin}/auth` });
+        if (result.error) setError("That sign-in didn't finish. Please try again.");
+        if (result.redirected) return;
+      }
     } catch {
       setError("That sign-in didn't finish. Please try again.");
     }
