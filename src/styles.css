@@ -317,3 +317,19 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Accessibility and interaction polish */
+html { scroll-behavior: smooth; }
+body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--lavender); color: var(--foreground); }
+:where(button, a, input, textarea, select) { -webkit-tap-highlight-color: transparent; }
+:where(button, a):focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+:where(input, textarea, select) { min-height: 2.75rem; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .storybook-card { transition: box-shadow 180ms ease, transform 180ms ease; }
+  .storybook-card:hover { box-shadow: 0 22px 48px -30px oklch(0.38 0.05 55 / 0.58); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
