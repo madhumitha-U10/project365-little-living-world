@@ -4,9 +4,6 @@ import { cn } from "@/lib/utils";
 import { Doll } from "./doll";
 import { WhimsicalDetails } from "./whimsical-details";
 
-const BOOK_COLORS = ["rose", "sage-deep", "butter-deep", "lavender-deep", "sky-deep", "blush-deep"];
-const PETALS = ["rose", "lavender-deep", "w-gold", "blush", "lavender"];
-const fill = (token: string | undefined) => `var(--${token ?? "blush"})`;
 
 const ACTIVITY: Record<RoomKey, Activity> = {
   bedroom: "resting", study: "reading", kitchen: "cooking", garden: "gardening", memory: "remembering",
@@ -240,16 +237,3 @@ export function Dollhouse({ world, night, timeOfDay = night ? "night" : "afterno
   );
 }
 
-function Window({ x, y, w, h, curtain }: { x: number; y: number; w: number; h: number; curtain: string }) {
-  return (
-    <g>
-      <rect x={x - 5} y={y - 5} width={w + 10} height={h + 10} rx="5" fill="var(--w-frame)" />
-      <rect x={x} y={y} width={w} height={h} rx="2" fill="var(--w-glass)" />
-      <path d={`M${x} ${y + h}q${w / 3} -${h / 3} ${w / 2} -${h / 5}t${w / 2} -${h / 9}V${y + h}Z`} fill="var(--w-hill)" />
-      <circle className="night-only" cx={x + w * 0.68} cy={y + h * 0.28} r="6" fill="var(--butter)" />
-      <path d={`M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}`} stroke="var(--w-frame)" strokeWidth="4" />
-      <path d={`M${x - 7} ${y - 6}h${w * 0.42}q-2 ${h * 0.5} -${w * 0.36} ${h * 0.86}h-${w * 0.08}Z M${x + w + 7} ${y - 6}h-${w * 0.42}q2 ${h * 0.5} ${w * 0.36} ${h * 0.86}h${w * 0.08}Z`} fill={`var(--${curtain})`} opacity=".92" />
-      <path d={`M${x - 12} ${y - 7}h${w + 24}`} stroke="var(--w-wood-dark)" strokeWidth="4" strokeLinecap="round" />
-    </g>
-  );
-}
