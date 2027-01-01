@@ -1,6 +1,6 @@
 import { addMonths, format } from "date-fns";
 import { parseLocalDate } from "./journey";
-import type { JournalEntry, Memory } from "./queries";
+import type { JournalEntry, Memory, SkillEvidence } from "./queries";
 
 export const toMonth = (date: Date) => format(date, "yyyy-MM");
 export const monthDate = (month: string) => parseLocalDate(`${month}-01`);
@@ -30,9 +30,10 @@ export function pickHighlights<T extends Pick<JournalEntry, "id" | "entry_date" 
     .sort((a, b) => a.entry_date.localeCompare(b.entry_date));
 }
 
-export function monthPhotos(journal: JournalEntry[], memories: Memory[]): { path: string; alt: string }[] {
+export function monthPhotos(journal: JournalEntry[], memories: Memory[], evidence: Pick<SkillEvidence, "file_path" | "title">[] = []): { path: string; alt: string }[] {
   const photos = [
     ...memories.map((memory) => ({ path: memory.photo_path, alt: memory.title })),
+    ...evidence.map((item) => ({ path: item.file_path, alt: item.title })),
     ...journal.flatMap((entry) => [entry.photo_path, ...entry.extra_photos].map((path) => ({ path, alt: entry.title || `Journal page, ${entry.entry_date}` }))),
   ];
   const seen = new Set<string>();
