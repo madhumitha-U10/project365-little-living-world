@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
-import { Archive, ArchiveRestore, Ellipsis, Pencil, Plus, Sprout, Sparkles, Target, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Ellipsis, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { Choice, ColorPicker, ConfirmDelete, Empty, Field, PageHeader, TINT, WorldError, WorldPending } from "@/components/shared/bits";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,7 @@ type Open =
 
 function GrowthPage() {
   const { data } = useSuspenseQuery(growthQueryOptions());
+  const worldMood = useWorldMood();
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
   const habits = data.habits.filter((habit) => !habit.archived);
@@ -49,9 +50,10 @@ function GrowthPage() {
   const resting = [...data.habits.filter((habit) => habit.archived), ...data.skills.filter((skill) => skill.archived)];
   return (
     <div className="mx-auto max-w-6xl pb-10">
-      <PageHeader title="My Little Task Garden" line="A gentle place for the skills you are growing and the habits you are tending." />\n      <div className="relative mb-8 overflow-hidden rounded-[2rem] border border-[#eadccf] bg-gradient-to-br from-[#fff8ed] via-[#f9edf2] to-[#edf3e8] px-6 py-6 shadow-sm sm:px-8"><span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-8 rotate-12 text-7xl opacity-20">✿</span><p className="font-serif text-xl text-[#755b63]">Little steps make lovely things grow.</p><p className="mt-2 max-w-xl text-sm leading-6 text-[#806e70]">Choose a small task, give it a little time, and let your progress bloom at its own pace.</p></div>
-      <div className="mb-7 flex justify-end"><Button className="rounded-full bg-[#806b85] px-6 shadow-md hover:bg-[#6e5b73]" onClick={() => setOpen({ kind: "combined" })}><Plus className="mr-1" />Add to my garden</Button></div>
-      <GrowthCharts habitLogs={data.habitLogs} skillSessions={data.skillSessions} />
+      <PageHeader title="My Growth Garden" line="A little studio for the habits you tend and the skills you are learning." />
+      <div className="relative mb-7 overflow-hidden rounded-[2rem] border border-[#eadccf] bg-gradient-to-br from-[#fff8ed] via-[#f9edf2] to-[#edf3e8] px-6 py-7 shadow-sm sm:px-8"><span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-8 rotate-12 text-7xl opacity-20">✿</span><p className="font-serif text-2xl text-[#755b63]">Little steps make lovely things grow.</p><p className="mt-2 max-w-xl text-sm leading-6 text-[#806e70]">Your chosen days are your plan. Rest days are not missed days. Every real check-in and learning session adds to your story.</p><div className="mt-5 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-white/80 px-3 py-1.5 text-[#765b63]">✿ Gentle consistency</span><span className="rounded-full bg-white/80 px-3 py-1.5 text-[#695d7c]">✧ Real progress only</span><span className="rounded-full bg-white/80 px-3 py-1.5 text-[#617456]">♡ Your own pace</span></div></div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-soft">{habits.length} active habits · {skills.length} growing skills</p><Button className="rounded-full bg-[#806b85] px-6 shadow-md hover:bg-[#6e5b73]" onClick={() => setOpen({ kind: "combined" })}><Plus className="mr-1" />Add to my garden</Button></div>
+      <GrowthCharts habits={habits} habitLogs={data.habitLogs} skillSessions={data.skillSessions} today={worldMood.today} />
       <section aria-labelledby="habits" className="rounded-[2rem] border border-[#eee2d7] bg-gradient-to-br from-[#fffdf9] to-[#fff8f0] p-5 shadow-sm sm:p-7">
         <div className="mb-4 flex items-center justify-between gap-3"><div><p className="eyebrow mb-1">Your rhythm, your rules</p><h2 id="habits" className="display-title text-3xl text-[#765b63]">My Habit Garden</h2><p className="mt-1 text-sm text-muted-foreground">Only selected weekdays count toward completion and streaks.</p></div></div>
         {habits.length === 0 ? <Empty activity="gardening" title="Plant something small" line="A glass of water, a short walk, a page before bed. Each check-in blooms in your garden." /> : <ul className="divide-y divide-[#eee5dc] rounded-3xl border border-[#f0e8df] bg-white/85 px-5 shadow-sm sm:px-7">{habits.map((habit) => <HabitRow key={habit.id} habit={habit} logs={data.habitLogs} onEdit={() => setOpen({ kind: "habit", item: habit })} />)}</ul>}
