@@ -266,11 +266,15 @@ export const checkHabit = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { error: habitError } = await context.supabase
       .from("habits")
-      .select("id")
+      .select("id, scheduled_days")
       .eq("id", data.habitId)
       .eq("user_id", context.userId)
       .single();
     if (habitError) fail(habitError, "This habit could not be found.");
+    const logWeekday = ((new Date(`${data.logDate}T12:00:00`).getDay() + 6) % 7) + 1;
+    if (!habitError && !habit.scheduled_days.includes(logWeekday)) {
+      throw new Error("This is a rest day for this habit. Only selected weekdays can be checked in.");
+    }
 
     const { data: log, error } = await context.supabase
       .from("habit_logs")
