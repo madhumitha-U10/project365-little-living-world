@@ -19,6 +19,15 @@ export type UserUnlock = Tables<"user_unlocks">;
 export type RoomDecor = Tables<"room_decor">;
 export type MonthlyGoal = Tables<"monthly_goals">;
 
+function normalizeEscapedNewlines<T>(value: T): T {
+  if (typeof value === "string") return value.replace(/\\r?\\n/g, " ") as T;
+  if (Array.isArray(value)) return value.map((item) => normalizeEscapedNewlines(item)) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, normalizeEscapedNewlines(item)])) as T;
+  }
+  return value;
+}
+
 function throwReadError(error: { message: string } | null): void {
   if (error) throw new Error("Your little world could not be loaded. Please try again.");
 }
@@ -31,7 +40,7 @@ async function fetchAll<T>(readPage: (from: number, to: number) => PromiseLike<P
   for (;;) {
     const { data, error } = await readPage(rows.length, rows.length + 999);
     throwReadError(error);
-    if (!data || data.length === 0) return rows;
+    if (!data || data.length === 0) return normalizeEscapedNewlines(rows);
     rows.push(...data);
   }
 }
@@ -40,14 +49,14 @@ export async function getProfile(): Promise<Profile> {
   const { data, error } = await supabase.from("profiles").select("*").single();
   throwReadError(error);
   if (!data) throw new Error("Your profile could not be loaded. Please try again.");
-  return data;
+  return normalizeEscapedNewlines(data);
 }
 
 export async function getJourneySettings(): Promise<JourneySettings> {
   const { data, error } = await supabase.from("journey_settings").select("*").single();
   throwReadError(error);
   if (!data) throw new Error("Your journey settings could not be loaded. Please try again.");
-  return data;
+  return normalizeEscapedNewlines(data);
 }
 
 export async function getJournalEntries(): Promise<JournalEntry[]> {
@@ -105,11 +114,11 @@ export async function getRewardsData() {
     supabase.from("room_decor").select("*"),
   ]);
   throwReadError(rewardsResult.error ?? unlocksResult.error ?? decorResult.error);
-  return {
+  return normalizeEscapedNewlines({
     rewards: rewardsResult.data ?? [],
     unlocks: unlocksResult.data ?? [],
     decor: decorResult.data ?? [],
-  };
+  });
 }
 
 export async function getJourneyData() {
@@ -120,12 +129,12 @@ export async function getJourneyData() {
     supabase.from("milestones").select("*").order("day_index", { ascending: true }),
   ]);
   throwReadError(reflectionsResult.error ?? milestonesResult.error);
-  return {
+  return normalizeEscapedNewlines({
     profile,
     settings,
     reflections: reflectionsResult.data ?? [],
     milestones: milestonesResult.data ?? [],
-  };
+  });
 }
 
 export async function getWorldData() {
@@ -148,7 +157,7 @@ export async function getInsightsData() {
     supabase.from("monthly_goals").select("*").order("month", { ascending: false }).order("created_at", { ascending: false }),
   ]);
   throwReadError(goalsResult.error);
-  return { ...journey, ...growth, journal, memories, monthlyGoals: goalsResult.data ?? [] };
+  return normalizeEscapedNewlines({ ...journey, ...growth, journal, memories, monthlyGoals: goalsResult.data ?? [] });
 }
 
 
@@ -156,13 +165,13 @@ export async function getInsightsData() {
 export async function getReminderSettings() {
   const { data, error } = await supabase.from("reminder_settings").select("*").maybeSingle();
   throwReadError(error);
-  return data ?? { user_id: "", weekly_enabled: true, monthly_enabled: true, weekday: 0, hour: 19, timezone: "Asia/Kolkata", created_at: "", updated_at: "" };
+  return normalizeEscapedNewlines(data ?? { user_id: "", weekly_enabled: true, monthly_enabled: true, weekday: 0, hour: 19, timezone: "Asia/Kolkata", created_at: "", updated_at: "" });
 }
 
 export async function getRewardStory(key: string) {
   const { data, error } = await supabase.rpc("reward_story", { p_key: key });
   throwReadError(error);
-  return data ?? [];
+  return normalizeEscapedNewlines(data ?? []);
 }
 
 export const profileQueryOptions = () => queryOptions({ queryKey: ["profile"], queryFn: getProfile });
@@ -185,19 +194,20 @@ export async function getSkillExtras() {
     supabase.from("skill_evidence").select("*").order("earned_on", { ascending: false }),
   ]);
   throwReadError(milestones.error ?? evidence.error);
-  return { milestones: milestones.data ?? [], evidence: evidence.data ?? [] };
+  return normalizeEscapedNewlines({ milestones: milestones.data ?? [], evidence: evidence.data ?? [] });
 }
 
 export async function getScrapbookData() {
-  const [settings, journal, memories, growth, goalsResult] = await Promise.all([
+  const [settings, journal, memories, growth, goalsResult, evidenceResult] = await Promise.all([
     getJourneySettings(),
     getJournalEntries(),
     getMemories(),
     getGrowthData(),
     supabase.from("monthly_goals").select("*").order("month").order("created_at"),
+    supabase.from("skill_evidence").select("*").order("earned_on", { ascending: false }),
   ]);
-  throwReadError(goalsResult.error);
-  return { settings, journal, memories, ...growth, monthlyGoals: goalsResult.data ?? [] };
+  throwReadError(goalsResult.error ?? evidenceResult.error);
+  return normalizeEscapedNewlines({ settings, journal, memories, ...growth, monthlyGoals: goalsResult.data ?? [], evidence: evidenceResult.data ?? [] });
 }
 
 export const skillExtrasQueryOptions = () => queryOptions({ queryKey: ["skill-extras"], queryFn: getSkillExtras });
