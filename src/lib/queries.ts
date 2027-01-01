@@ -20,7 +20,7 @@ export type RoomDecor = Tables<"room_decor">;
 export type MonthlyGoal = Tables<"monthly_goals">;
 
 function normalizeEscapedNewlines<T>(value: T): T {
-  if (typeof value === "string") return value.replace(/\\r?\\n/g, " ") as T;
+  if (typeof value === "string") return value.replace(/\\r\\n/g, " ").replace(/\\n/g, " ").replace(/\\r/g, " ") as T;
   if (Array.isArray(value)) return value.map((item) => normalizeEscapedNewlines(item)) as T;
   if (value && typeof value === "object") {
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, normalizeEscapedNewlines(item)])) as T;
