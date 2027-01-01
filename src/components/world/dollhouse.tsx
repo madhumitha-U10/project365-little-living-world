@@ -176,7 +176,7 @@ export function Dollhouse({ world, night, timeOfDay = night ? "night" : "afterno
       <path d="M208 260H792M208 476H792M208 706H792M500 260V706" stroke="var(--w-wood-dark)" strokeWidth="10"/>
       <path d="M390 230h220" stroke="var(--w-wood)" strokeWidth="8" strokeLinecap="round"/>
       <g fill="var(--butter)"><path d="M420 222l8 13h-16Z"/><path d="M500 222l8 13h-16Z"/><path d="M580 222l8 13h-16Z"/></g>
-      {doll("memory",650,250,.86)}
+      
       {/* bedroom: floral wallpaper, window and quilted bed */}
       <rect x="214" y="276" width="278" height="192" fill="var(--blush)"/><path d="M232 294h242v154H232Z" fill="var(--paper)" opacity=".25"/>
       <g stroke="var(--w-wood)" strokeWidth="6"><rect x="250" y="310" width="74" height="82" rx="6" fill="var(--sky)"/><path d="M287 310v82M250 350h74" fill="none"/></g>
@@ -185,7 +185,7 @@ export function Dollhouse({ world, night, timeOfDay = night ? "night" : "afterno
       <rect x="355" y="371" width="46" height="26" rx="12" fill="var(--lavender)"/><path d="M344 420q60 20 115 0v26H344Z" fill="var(--rose)"/>
       <path d="M405 386q-16-13-4-21q8-4 12 5q7-9 14-3q10 10-7 19Z" fill="var(--rose)"/>
       <path d="M345 445v18M460 445v18" stroke="var(--w-wood-dark)" strokeWidth="7"/>
-      {doll("bedroom",265,442,.78)}
+      
       {/* study: bookcase, desk and telescope */}
       <rect x="508" y="276" width="284" height="192" fill="var(--sage)" opacity=".55"/><path d="M526 292h248v156H526Z" fill="var(--paper)" opacity=".25"/>
       <g stroke="var(--w-wood-dark)" strokeWidth="5" fill="var(--w-wood)"><rect x="654" y="302" width="106" height="95" rx="5"/><path d="M654 332h106M654 364h106" fill="none"/></g>
@@ -194,7 +194,7 @@ export function Dollhouse({ world, night, timeOfDay = night ? "night" : "afterno
       <path d="M548 380h82v12h-82ZM556 392v48M622 392v48" stroke="var(--w-wood-dark)" strokeWidth="7" fill="none"/>
       <rect x="560" y="350" width="56" height="31" rx="4" fill="var(--paper)" stroke="var(--w-wood)" strokeWidth="3"/><path d="M570 357h35M570 365h28" stroke="var(--rose)" strokeWidth="3"/>
       <path d="M744 292v-28" stroke="var(--w-wood-dark)" strokeWidth="4"/><path d="M727 264q17-28 34 0Z" fill="var(--butter)"/>
-      {doll("study",600,442,.78)}
+      
       {/* kitchen and creative table */}
       <rect x="214" y="490" width="578" height="210" fill="var(--peach)" opacity=".58"/><path d="M228 502h550v184H228Z" fill="var(--paper)" opacity=".18"/>
       <rect x="252" y="580" width="130" height="82" rx="8" fill="var(--w-wood)"/><path d="M252 600h130" stroke="var(--w-wood-dark)" strokeWidth="5"/>
@@ -207,7 +207,7 @@ export function Dollhouse({ world, night, timeOfDay = night ? "night" : "afterno
       <circle cx="490" cy="600" r="13" fill="var(--rose)"/>
       <path d="M620 650v-82h132v82M610 570h152v-14H610" fill="var(--w-wood)" stroke="var(--w-wood-dark)" strokeWidth="4"/>
       <g fill="var(--w-leaf)"><path d="M644 555q-20-28-5-35q18 9 5 35Z"/><path d="M690 555q-5-33 12-34q13 18-12 34Z"/><path d="M728 555q-22-22-8-33q20 7 8 33Z"/></g>
-      {doll("kitchen",570,686,.78)}
+      
       {/* garden terrace, swing, flowers and gift parcel */}
       <path d="M820 545q60-65 145-18q70 32 120 5v180H820Z" fill="var(--w-hill)"/>
       <path d="M842 700q-8-88 40-125q30-25 58 0q40-28 70 8q38 44 30 117Z" fill="var(--sage)" stroke="var(--w-leaf-dark)" strokeWidth="4"/>
@@ -216,7 +216,7 @@ export function Dollhouse({ world, night, timeOfDay = night ? "night" : "afterno
       <g fill="var(--w-wood)"><path d="M860 700h180l-10 18H870Z"/><path d="M890 700v-44h12v44M1008 700v-44h12v44"/></g>
       <path d="M895 655q48-26 96 0" stroke="var(--rose)" strokeWidth="6" fill="none"/>
       <g transform="translate(1090 670)"><rect x="-22" y="-34" width="44" height="38" rx="5" fill="var(--lavender-deep)" stroke="var(--paper)" strokeWidth="3"/><path d="M0-34v38M-22-17h44" stroke="var(--butter)" strokeWidth="5"/><path d="M0-34q-20-20-20-6q0 8 20 6q20-20 20-6q0 8-20 6Z" fill="var(--rose)"/></g>
-      {doll("garden",950,690,.78)}
+      
       {/* blossoms, vines, butterflies and stepping stones */}
       <g fill="none" stroke="var(--w-leaf-dark)" strokeWidth="4" strokeLinecap="round"><path d="M198 330q-30 55 4 100t-2 96M802 330q30 55-4 100t2 96"/></g>
       {[[198,350],[208,398],[196,448],[802,350],[792,398],[804,448],[250,720],[310,735],[740,730],[1080,720]].map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r="7" fill="var(--rose)"/><circle cx={x+8} cy={y-4} r="5" fill="var(--paper)"/></g>)}
@@ -225,8 +225,8 @@ export function Dollhouse({ world, night, timeOfDay = night ? "night" : "afterno
       <g className="flutter" transform="translate(140 350) scale(.7)" fill="var(--rose)" stroke="var(--paper)" strokeWidth="2"><path d="M0 0q-28-28-31-6q-2 16 27 15q-22 19-8 26q15 3 17-25q10 29 25 17q10-13-13-25q27 2 24-14q-4-19-31 12Z"/></g>
       {[[450,735,18,8],[490,758,16,7],[530,735,20,8],[570,760,15,7],[610,735,17,7]].map(([x,y,rx,ry],i)=><ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} fill="var(--w-frame)" stroke="var(--w-frame-edge)" strokeWidth="2" transform={"rotate("+(i%2?12:-8)+" "+x+" "+y+")"}/>)}
       <g className="night-veil" opacity=".16"><rect x="180" y="100" width="1000" height="650" fill="var(--w-night)"/></g>
-      {/* Approved full-resolution storybook illustration; room hotspots and live doll remain interactive above it. */}
-      <image href="/images/dollhouse-world.png" x="0" y="-14" width="1200" height="836" preserveAspectRatio="xMidYMid slice" />
+      {/* Hand-drawn storybook details sit in the same scene as the single animated companion. */}
+      <WhimsicalDetails />
       {doll("memory",650,250,.86)}
       {doll("bedroom",265,442,.78)}
       {doll("study",600,442,.78)}
