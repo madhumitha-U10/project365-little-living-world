@@ -6,15 +6,11 @@ export function getBestStreak(dates: string[]): number {
   let best = 0;
   let current = 0;
   let previous: string | undefined;
-
   for (const date of unique) {
-    current = previous && differenceInCalendarDays(parseLocalDate(date), parseLocalDate(previous)) === 1
-      ? current + 1
-      : 1;
+    current = previous && differenceInCalendarDays(parseLocalDate(date), parseLocalDate(previous)) === 1 ? current + 1 : 1;
     best = Math.max(best, current);
     previous = date;
   }
-
   return best;
 }
 
@@ -40,15 +36,33 @@ export function getMonthCount(dates: string[], reference = new Date()): number {
   }).length;
 }
 
-/** Days in a row up to today; yesterday still counts, so an unfinished day never breaks it. */
-export function getCurrentRun(dates: string[], today: string): number {
-  const active = new Set(dates);
+export function weekdayForDateKey(key: string): number {
+  return ((parseLocalDate(key).getDay() + 6) % 7) + 1;
+}
+
+export function getHabitWeekStats(scheduledDays: number[], dates: string[], today: string, reference = parseLocalDate(today)) {
+  const completed = new Set(dates);
+  const week = getWeekDateKeys(reference);
+  const due = week.filter((day) => day <= today && scheduledDays.includes(weekdayForDateKey(day)));
+  const done = due.filter((day) => completed.has(day)).length;
+  // Today is not treated as overdue until it is completed or the day has ended.
+  const expected = due.filter((day) => day < today || completed.has(day)).length;
+  return { done, expected, percent: expected ? Math.round((done / expected) * 100) : 0, scheduledThisWeek: week.filter((day) => scheduledDays.includes(weekdayForDateKey(day))).length };
+}
+
+/** Count consecutive completed scheduled opportunities; unscheduled days are skipped. */
+export function getScheduledStreak(scheduledDays: number[], dates: string[], today: string): number {
+  const completed = new Set(dates);
   const cursor = parseLocalDate(today);
-  if (!active.has(today)) cursor.setDate(cursor.getDate() - 1);
-  let run = 0;
-  while (active.has(toDateKey(cursor))) {
-    run += 1;
+  if (!completed.has(today) || !scheduledDays.includes(weekdayForDateKey(today))) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  for (let guard = 0; guard < 370; guard += 1) {
+    const key = toDateKey(cursor);
+    if (scheduledDays.includes(weekdayForDateKey(key))) {
+      if (!completed.has(key)) break;
+      streak += 1;
+    }
     cursor.setDate(cursor.getDate() - 1);
   }
-  return run;
+  return streak;
 }
