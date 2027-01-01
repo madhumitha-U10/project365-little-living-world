@@ -20,9 +20,9 @@ export const Route = createFileRoute("/_authenticated/_world/scrapbook")({
   component: ScrapbookPage,
 });
 
-function monthlyPerspective(input: { completed: number; total: number; entries: number; memories: number; minutes: number; habitChecks: number }) {
-  const { completed, total, entries, memories, minutes, habitChecks } = input;
-  if (total + entries + memories + minutes + habitChecks === 0) {
+function monthlyPerspective(input: { completed: number; total: number; entries: number; memories: number; evidence: number; minutes: number; habitChecks: number }) {
+  const { completed, total, entries, memories, evidence, minutes, habitChecks } = input;
+  if (total + entries + memories + evidence + minutes + habitChecks === 0) {
     return "This month has room for a new beginning. Even a quiet month belongs in your story; add the moments you want to remember whenever you are ready.";
   }
   const parts: string[] = [];
@@ -30,6 +30,7 @@ function monthlyPerspective(input: { completed: number; total: number; entries: 
   if (minutes > 0) parts.push(`made ${Math.round(minutes / 60 * 10) / 10} hours for learning`);
   if (habitChecks > 0) parts.push(`showed up for ${habitChecks} habit check-ins`);
   if (entries + memories > 0) parts.push(`kept ${entries + memories} moments in your memory collection`);
+  if (evidence > 0) parts.push(`saved ${evidence} pieces of evidence`);
   const lead = parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts.at(-1) : parts[0];
   return `Looking at what you saved, this month was made of real, meaningful steps: ${lead}. Your notes and evidence tell the story behind those numbers. Keep the parts that mattered, learn from what felt difficult, and let next month begin with one small clear intention.`;
 }
@@ -37,8 +38,8 @@ function monthlyPerspective(input: { completed: number; total: number; entries: 
 function ScrapbookPage() {
   const { data } = useSuspenseQuery(scrapbookQueryOptions());
   const { now } = useWorldMood();
-  const months = journeyMonths(data.settings.journey_start_date, now).reverse();
   const current = toMonth(now);
+  const months = journeyMonths(data.settings.journey_start_date, now).filter((month) => month < current).reverse();
   const [pageIndex, setPageIndex] = useState(0);
   const activeMonth = months[pageIndex];
   const exportBook = () => {
@@ -53,20 +54,21 @@ function ScrapbookPage() {
       if (y > 235) { pdf.addPage(); pdf.setFillColor(250, 244, 239); pdf.rect(0, 0, 210, 297, "F"); y = 24; }
       const entries = data.journal.filter((row) => row.entry_date.startsWith(month));
       const memories = data.memories.filter((row) => row.memory_date.startsWith(month));
+      const evidence = data.evidence.filter((row) => row.earned_on.startsWith(month));
       const goals = data.monthlyGoals.filter((row) => row.month.slice(0, 7) === month);
       const done = goals.filter((row) => row.progress >= row.target).length;
       const minutes = data.skillSessions.filter((row) => row.session_date.startsWith(month)).reduce((sum, row) => sum + row.minutes, 0);
       const habitChecks = data.habitLogs.filter((row) => row.log_date.startsWith(month)).length;
       pdf.setTextColor(105, 79, 91); pdf.setFont("helvetica", "bold"); pdf.setFontSize(19); pdf.text(monthName(month), 18, y); y += 10;
       pdf.setFont("helvetica", "normal"); pdf.setFontSize(10); pdf.setTextColor(65, 60, 60);
-      const stats = `Tasks ${done}/${goals.length}  |  Learning ${minutes} min  |  Habit check-ins ${habitChecks}  |  Journal ${entries.length}  |  Memories ${memories.length}`;
+      const stats = `Tasks ${done}/${goals.length}  |  Learning ${minutes} min  |  Habit check-ins ${habitChecks}  |  Journal ${entries.length}  |  Memories ${memories.length}  |  Evidence ${evidence.length}`;
       pdf.text(stats, 18, y); y += 9;
       const highlights = pickHighlights(entries, 2);
       for (const entry of highlights) {
         const lines = pdf.splitTextToSize(`• ${entry.title || "A journal moment"}: ${excerpt(entry.content, 220)}`, 172);
         pdf.text(lines, 20, y); y += lines.length * 5 + 2;
       }
-      const reflection = monthlyPerspective({ completed: done, total: goals.length, entries: entries.length, memories: memories.length, minutes, habitChecks });
+      const reflection = monthlyPerspective({ completed: done, total: goals.length, entries: entries.length, memories: memories.length, evidence: evidence.length, minutes, habitChecks });
       const lines = pdf.splitTextToSize(reflection, 172);
       pdf.setTextColor(112, 91, 105); pdf.text(lines, 18, y); y += lines.length * 5 + 13;
       if (y > 260) { pdf.addPage(); pdf.setFillColor(250, 244, 239); pdf.rect(0, 0, 210, 297, "F"); y = 24; }
@@ -84,7 +86,7 @@ function ScrapbookPage() {
         <h2 className="display-title mt-3 text-3xl text-[#755b63] sm:text-4xl">A little page for everything that mattered.</h2>
         <p className="mt-2 max-w-2xl leading-7 text-[#806e70]">Your plans, completed tasks, photos, evidence and words come together here. Pages update from what you save—no extra monthly form to fill in.</p>
       </section>
-      {months.length === 0 ? <div className="rounded-3xl border border-dashed border-border p-10 text-center text-ink-soft">Your first month will appear here when your journey begins.</div> : (
+      {months.length === 0 ? <div className="rounded-3xl border border-dashed border-border p-10 text-center text-ink-soft">Your first monthly journal page will be ready after your first month ends. Add journal photos, memories and skill evidence as you go; they will gather here automatically.</div> : (
         <div className="mx-auto max-w-4xl [perspective:1600px]">
           <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#eadccf] bg-[#fffaf5] px-4 py-3 text-sm text-[#806b85]">
             <span className="font-medium">Page {pageIndex + 1} of {months.length}</span>
@@ -93,31 +95,33 @@ function ScrapbookPage() {
           {months.map((month, index) => { if (index !== pageIndex) return null;
             const entries = data.journal.filter((row) => row.entry_date.startsWith(month));
             const memories = data.memories.filter((row) => row.memory_date.startsWith(month));
+            const evidence = data.evidence.filter((row) => row.earned_on.startsWith(month));
             const goals = data.monthlyGoals.filter((row) => row.month.slice(0, 7) === month);
             const done = goals.filter((row) => row.progress >= row.target).length;
             const sessions = data.skillSessions.filter((row) => row.session_date.startsWith(month));
             const minutes = sessions.reduce((sum, row) => sum + row.minutes, 0);
             const habitChecks = data.habitLogs.filter((row) => row.log_date.startsWith(month)).length;
-            const photos = monthPhotos(entries, memories).slice(0, 8);
+            const photos = monthPhotos(entries, memories, evidence);
             const highlights = pickHighlights(entries, 3);
             const reflection = monthlyPerspective({ completed: done, total: goals.length, entries: entries.length, memories: memories.length, minutes, habitChecks });
-            const isCurrent = month === current;
             return (
               <article key={month} className="book-page-turn book-leaf relative overflow-hidden rounded-[1.75rem] border border-[#e4d5c7] bg-[linear-gradient(90deg,#eadfd5_0%,#fffdf9_4%,#fffdf9_96%,#eee2d8_100%)] p-5 shadow-[0_18px_42px_rgba(100,72,83,.18)] sm:p-8">
                 <span aria-hidden="true" className="absolute -right-5 -top-7 rotate-12 text-8xl text-[#e9dce7] opacity-50">✿</span>
                 <div className="relative flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-[#e6d9d1] pb-5">
-                  <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#9a8290]">MONTHLY JOURNAL</p><h2 className="display-title mt-1 text-3xl text-[#755b63]">{monthName(month)}</h2><p className="mt-1 text-sm text-ink-soft">{isCurrent ? "Your month is still unfolding" : "Your month at a glance"}</p></div>
-                  <div className="rounded-2xl border border-dashed border-[#d9c7d3] bg-[#faf3f7] px-4 py-3 text-center"><span className="text-3xl">🌷</span><p className="text-xs text-[#806b85]">{isCurrent ? "In progress" : "Memory page"}</p></div>
+                  <div><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#9a8290]">MONTHLY JOURNAL</p><h2 className="display-title mt-1 text-3xl text-[#755b63]">{monthName(month)}</h2><p className="mt-1 text-sm text-ink-soft">Your month at a glance</p></div>
+                  <div className="rounded-2xl border border-dashed border-[#d9c7d3] bg-[#faf3f7] px-4 py-3 text-center"><span className="text-3xl">🌷</span><p className="text-xs text-[#806b85]">Memory page</p></div>
                 </div>
-                <div className="relative mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <div className="relative mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                   <Stat label="Tasks done" value={`${done}/${goals.length}`} />
                   <Stat label="Learning" value={minutes ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : "—"} />
                   <Stat label="Habit check-ins" value={String(habitChecks)} />
                   <Stat label="Journal notes" value={String(entries.length)} />
                   <Stat label="Memories" value={String(memories.length)} />
+                  <Stat label="Evidence" value={String(evidence.length)} />
                 </div>
                 {goals.length > 0 && <section className="mt-6"><h3 className="font-semibold text-[#765b63]">My monthly plan</h3><ul className="mt-2 grid gap-2 sm:grid-cols-2">{goals.map((goal) => <li key={goal.id} className="flex items-start gap-2 rounded-xl bg-[#f8f5f0] px-3 py-2 text-sm"><span className={goal.progress >= goal.target ? "text-[#77906d]" : "text-[#c6a5a9]"}>{goal.progress >= goal.target ? "✓" : "○"}</span><span className={goal.progress >= goal.target ? "text-ink-soft line-through" : ""}>{goal.title}</span></li>)}</ul></section>}
-                {photos.length > 0 && <section className="mt-6"><h3 className="font-semibold text-[#765b63]">Little moments I kept</h3><div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{photos.map((photo, index) => <WorldPhoto key={photo.path} path={photo.path} alt={photo.alt} className={`aspect-square w-full rounded-lg border-[6px] border-white shadow-md ${index % 2 ? "rotate-1" : "-rotate-1"}`} />)}</div></section>}
+                {photos.length > 0 && <section className="mt-6"><h3 className="font-semibold text-[#765b63]">Photos and evidence from this month</h3><div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">{photos.map((photo, index) => <WorldPhoto key={photo.path} path={photo.path} alt={photo.alt} className={`aspect-square w-full rounded-lg border-[6px] border-white shadow-md ${index % 2 ? "rotate-1" : "-rotate-1"}`} />)}</div></section>}
+                {evidence.length > 0 && <section className="mt-6"><h3 className="font-semibold text-[#765b63]">Evidence and achievements</h3><ul className="mt-3 grid gap-2 sm:grid-cols-2">{evidence.map((item) => <li key={item.id} className="rounded-xl bg-[#f8f5f0] px-4 py-3"><p className="text-xs font-semibold uppercase tracking-wide text-[#927f88]">{item.kind}</p><p className="mt-1 font-medium text-[#765b63]">{item.title}</p>{item.note && <p className="mt-1 text-sm text-[#806e70]">{item.note}</p>}</li>)}</ul></section>}
                 {highlights.length > 0 && <section className="mt-6"><h3 className="font-semibold text-[#765b63]">Words from this month</h3><div className="mt-3 grid gap-3 sm:grid-cols-2">{highlights.map((entry) => <blockquote key={entry.id} className="rounded-2xl bg-[#f7f0f4] p-4 text-sm leading-6 text-[#6f5b68]"><p className="font-serif text-base">{entry.title || format(parseLocalDate(entry.entry_date), "MMMM d")}</p><p className="mt-2">{excerpt(entry.content, 260)}</p></blockquote>)}</div></section>}
                 <section className="mt-6 rounded-2xl border border-[#e9dce7] bg-gradient-to-br from-[#f8f0f5] to-[#f8f7ed] p-5"><h3 className="flex items-center gap-2 font-semibold text-[#765b63]"><Sparkles className="size-4" /> A little perspective</h3><p className="mt-2 text-sm leading-7 text-[#705f68]">{reflection}</p><p className="mt-3 text-xs text-[#927f88]">Based on the tasks, practice, habits and moments you recorded.</p></section>
               </article>
