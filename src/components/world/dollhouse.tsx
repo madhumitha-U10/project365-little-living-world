@@ -23,7 +23,7 @@ const SPOTS: Record<RoomKey, { x: number; y: number; icon: string; color: string
 };
 
 /** A single-character, cutaway storybook cottage. Room controls sit over their matching spaces. */
-export function Dollhouse({ night, timeOfDay = night ? "night" : "afternoon", focus, onOpenRoom, celebrating, className }: DollhouseProps) {
+export function Dollhouse({ world, night, timeOfDay = night ? "night" : "afternoon", focus, onOpenRoom, celebrating, className }: DollhouseProps) {
   const rooms: RoomKey[] = ["memory", "bedroom", "study", "kitchen", "garden"];
   const activate = (room: RoomKey) => (event: KeyboardEvent<SVGGElement>) => {
     if (event.key !== "Enter" && event.key !== " ") return;
@@ -69,25 +69,25 @@ export function Dollhouse({ night, timeOfDay = night ? "night" : "afternoon", fo
       <g fill="#d5b4c4"><circle cx="380" cy="250" r="8"/><circle cx="620" cy="250" r="8"/></g>
 
       {/* Bedroom */}
-      <rect x="150" y="322" width="325" height="300" rx="12" fill="#f5e8ee" stroke="#d4b2c0" strokeWidth="4"/>
+      <rect x="150" y="322" width="325" height="145" rx="12" fill="#f5e8ee" stroke="#d4b2c0" strokeWidth="4"/>
       <rect x="190" y="365" width="115" height="105" rx="54" fill="#fff8ef" stroke="#c99fb2" strokeWidth="7"/>
       <path d="M205 425q45-48 85 0" fill="none" stroke="#e4c4d1" strokeWidth="6"/>
-      <rect x="180" y="500" width="240" height="82" rx="22" fill="#d9bfd0" stroke="#ae879f" strokeWidth="6"/>
-      <rect x="195" y="475" width="210" height="60" rx="18" fill="#f6dfe8" stroke="#c99fb2" strokeWidth="5"/>
-      <rect x="220" y="490" width="65" height="35" rx="12" fill="#fff8ef"/>
-      <rect x="310" y="490" width="65" height="35" rx="12" fill="#fff8ef"/>
-      <path d="M205 582v26m195-26v26" stroke="#ae879f" strokeWidth="9" strokeLinecap="round"/>
+      <rect x="180" y="405" width="240" height="48" rx="16" fill="#d9bfd0" stroke="#ae879f" strokeWidth="6"/>
+      <rect x="195" y="382" width="210" height="48" rx="16" fill="#f6dfe8" stroke="#c99fb2" strokeWidth="5"/>
+      <rect x="220" y="391" width="65" height="30" rx="10" fill="#fff8ef"/>
+      <rect x="310" y="391" width="65" height="30" rx="10" fill="#fff8ef"/>
+      <path d="M205 450v12m195-12v12" stroke="#ae879f" strokeWidth="9" strokeLinecap="round"/>
 
       {/* Study */}
-      <rect x="525" y="322" width="325" height="300" rx="12" fill="#e8eee2" stroke="#b7c9ad" strokeWidth="4"/>
-      <rect x="585" y="365" width="205" height="95" rx="12" fill="#fff8ed" stroke="#a9bd9e" strokeWidth="6"/>
-      <path d="M687 366v92M585 412h205" stroke="#b9cbaE" strokeWidth="5"/>
-      <path d="M560 520h245" stroke="#a47e72" strokeWidth="13" strokeLinecap="round"/>
-      <path d="M590 532v68m185-68v68" stroke="#a47e72" strokeWidth="9" strokeLinecap="round"/>
-      <rect x="620" y="480" width="120" height="40" rx="8" fill="#d9c7df" stroke="#a38eae" strokeWidth="4"/>
-      <path d="M640 490h78m-78 12h55" stroke="#fff8ef" strokeWidth="4" strokeLinecap="round"/>
-      <path d="M805 400v115" stroke="#a9bd9e" strokeWidth="7"/>
-      <path d="M788 400q17-35 34 0" fill="#b5cba9" stroke="#91aa85" strokeWidth="4"/>
+      <rect x="525" y="322" width="325" height="145" rx="12" fill="#e8eee2" stroke="#b7c9ad" strokeWidth="4"/>
+      <rect x="585" y="345" width="205" height="72" rx="12" fill="#fff8ed" stroke="#a9bd9e" strokeWidth="6"/>
+      <path d="M687 346v70M585 381h205" stroke="#b9cbaE" strokeWidth="5"/>
+      <path d="M560 445h245" stroke="#a47e72" strokeWidth="13" strokeLinecap="round"/>
+      <path d="M590 450v12m185-12v12" stroke="#a47e72" strokeWidth="9" strokeLinecap="round"/>
+      <rect x="620" y="418" width="120" height="26" rx="8" fill="#d9c7df" stroke="#a38eae" strokeWidth="4"/>
+      <path d="M640 426h78m-78 8h55" stroke="#fff8ef" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M805 355v80" stroke="#a9bd9e" strokeWidth="7"/>
+      <path d="M788 355q17-35 34 0" fill="#b5cba9" stroke="#91aa85" strokeWidth="4"/>
 
       {/* Kitchen */}
       <rect x="150" y="450" width="325" height="172" rx="12" fill="#f5edda" stroke="#d8c69c" strokeWidth="4"/>
@@ -109,7 +109,7 @@ export function Dollhouse({ night, timeOfDay = night ? "night" : "afternoon", fo
       <path d="M700 535q50-35 100 0" fill="none" stroke="#d7b7a1" strokeWidth="9" strokeLinecap="round"/>
 
       {/* One companion, standing in front of the cottage */}
-      <g className="character-breathe">
+      <g className="character-breathe" transform={`translate(${({memory:0,bedroom:-230,study:230,kitchen:-230,garden:230}[world.characterRoom])} 90) scale(.72) translate(0 0)`}>
         <path d="M440 545c-15-70 20-125 62-125 55 0 77 54 58 126l-12 45H452Z" fill="url(#hair)"/>
         <ellipse cx="500" cy="488" rx="56" ry="66" fill="#efc9ac"/>
         <path d="M445 485c-8-67 25-92 62-89 44 4 62 40 52 88-11-18-24-26-37-32-24 21-49 28-77 33Z" fill="url(#hair)"/>
