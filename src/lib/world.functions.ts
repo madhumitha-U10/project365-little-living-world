@@ -264,7 +264,7 @@ export const checkHabit = createServerFn({ method: "POST" })
     z.object({ habitId: z.string().uuid(), logDate: dateSchema, note: z.string().trim().max(300).optional() }).parse(data),
   )
   .handler(async ({ data, context }) => {
-    const { error: habitError } = await context.supabase
+    const { data: habit, error: habitError } = await context.supabase
       .from("habits")
       .select("id, scheduled_days")
       .eq("id", data.habitId)
