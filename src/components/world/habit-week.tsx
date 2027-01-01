@@ -30,10 +30,12 @@ export function HabitWeek({ habit, logs }: { habit: Habit; logs: HabitLog[] }) {
       {getWeekDateKeys(now).map((day) => {
         const checked = done.has(day);
         const date = parseLocalDate(day);
+        const weekday = ((date.getDay() + 6) % 7) + 1;
+        const planned = habit.scheduled_days.includes(weekday);
         return (
-          <button key={day} type="button" disabled={pending || day > today} aria-pressed={checked} aria-label={`${habit.name}, ${format(date, "EEEE")}`} onClick={() => toggle(habit.id, day, checked)}
+          <button key={day} type="button" disabled={pending || day > today} aria-pressed={checked} aria-label={`${habit.name}, ${format(date, "EEEE")}${planned ? ", planned day" : ""}`} onClick={() => toggle(habit.id, day, checked)}
             className="group flex flex-col items-center gap-1 rounded-lg text-xs text-ink-soft focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden disabled:cursor-default">
-            <span className={cn(day === today && "font-bold text-foreground")}>{format(date, "EEEEE")}</span>
+            <span className={cn((day === today || planned) && "font-bold text-[#806b85]")}>{format(date, "EEEEE")}</span>
             <span className={cn("grid size-9 place-items-center rounded-full border-2 transition-colors", checked ? cn(DEEP[habit.color] ?? "bg-sage-deep", "border-transparent text-primary-foreground") : day > today ? "border-dashed border-border" : "border-input bg-card group-hover:bg-sage")}>
               {checked && <Check className="size-4" aria-hidden="true" />}
             </span>
