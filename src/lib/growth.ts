@@ -66,3 +66,16 @@ export function getScheduledStreak(scheduledDays: number[], dates: string[], tod
   }
   return streak;
 }
+
+/** Calendar-day run retained for the home dashboard's legacy summary. */
+export function getCurrentRun(dates: string[], today: string): number {
+  const active = new Set(dates);
+  const cursor = parseLocalDate(today);
+  if (!active.has(today)) cursor.setDate(cursor.getDate() - 1);
+  let run = 0;
+  while (active.has(toDateKey(cursor))) {
+    run += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return run;
+}
