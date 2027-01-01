@@ -102,9 +102,11 @@ function HabitRow({ habit, logs, onEdit }: { habit: Habit; logs: HabitLog[]; onE
   const [confirm, setConfirm] = useState(false);
   const save = useAction(useServerFn(saveHabit), { success: `${habit.name} is resting` });
   const remove = useAction(useServerFn(deleteHabit), { success: "Habit removed" });
-  const dates = logs.filter((log) => log.habit_id === habit.id).map((log) => log.log_date);
-  const count = getWeekCount(dates, now);
-  const run = getCurrentRun(dates, today);
+  const dates = logs
+    .filter((log) => log.habit_id === habit.id && habit.scheduled_days.includes(((parseLocalDate(log.log_date).getDay() + 6) % 7) + 1))
+    .map((log) => log.log_date);
+  const stats = getHabitWeekStats(habit.scheduled_days, dates, today, now);
+  const run = getScheduledStreak(habit.scheduled_days, dates, today);
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 py-5 md:grid-cols-[minmax(0,1fr)_19rem_auto]">
       <div className="min-w-0">
