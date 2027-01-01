@@ -24,7 +24,7 @@ export function useHabitToggle() {
 export function HabitWeek({ habit, logs }: { habit: Habit; logs: HabitLog[] }) {
   const { now, today } = useWorldMood();
   const { toggle, pending } = useHabitToggle();
-  const done = new Set(logs.filter((log) => log.habit_id === habit.id).map((log) => log.log_date));
+  const done = new Set(logs.filter((log) => log.habit_id === habit.id && habit.scheduled_days.includes(weekdayForDateKey(log.log_date))).map((log) => log.log_date));
   return (
     <div className="grid grid-cols-7 gap-1.5" role="group" aria-label={`${habit.name}, this week`}>
       {getWeekDateKeys(now).map((day) => {
