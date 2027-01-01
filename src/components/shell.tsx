@@ -78,9 +78,6 @@ export function Shell({ children }: { children: ReactNode }) {
               <DropdownMenuContent align="end" className="w-52">
                 <DropdownMenuLabel className="truncate">{profile.display_name}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild><Link to="/reflections"><ChartSpline />Growth report</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild><Link to="/rewards"><Star />Dollhouse gifts</Link></DropdownMenuItem>
-                
                 <DropdownMenuItem asChild><Link to="/settings"><Settings />Settings</Link></DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void signOut()}><LogOut />Sign out</DropdownMenuItem>
