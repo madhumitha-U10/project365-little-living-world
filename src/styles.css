@@ -349,3 +349,72 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
 @keyframes gift-hover { 0%,100% { translate: 0 0; rotate: -2deg; } 50% { translate: 0 -7px; rotate: 2deg; } }
 @keyframes firefly-float { from { translate: -4px 3px; opacity: .55; } to { translate: 7px -8px; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .world-scene .gift-bob, .world-scene .firefly-drift { animation: none; } }
+
+
+/* 2027 paper-planner refresh — visual layer only; preserves the existing house SVG geometry and app behaviour. */
+@layer base {
+  body {
+    background-color: #fbf7ef;
+    background-image:
+      radial-gradient(ellipse at 8% 4%, rgba(232, 185, 190, .13), transparent 30rem),
+      radial-gradient(ellipse at 94% 18%, rgba(183, 190, 218, .13), transparent 28rem),
+      radial-gradient(rgba(125, 103, 82, .075) .55px, transparent .7px);
+    background-size: auto, auto, 11px 11px;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+}
+@layer components {
+  .storybook-card {
+    background-color: #fffdf8;
+    background-image:
+      linear-gradient(135deg, rgba(255,255,255,.88), rgba(255,250,244,.92)),
+      repeating-linear-gradient(0deg, transparent 0 27px, rgba(183,190,218,.07) 27px 28px);
+    border-color: rgba(174, 143, 128, .25);
+    box-shadow: 0 16px 36px -25px rgba(91, 65, 53, .34), 0 1px 0 rgba(255,255,255,.9) inset;
+  }
+  .display-title {
+    letter-spacing: -.045em;
+    text-shadow: 0 1px 0 rgba(255,255,255,.72);
+  }
+  .eyebrow { letter-spacing: .19em; }
+  .world-scene {
+    background: #f6e8dc;
+    filter: saturate(.91) contrast(1.025);
+  }
+  .world-scene > rect:first-of-type { filter: saturate(.94); }
+  .world-scene .room-hotspot .room-tag rect {
+    fill: #fffaf0;
+    stroke: #d7b9a8;
+    stroke-width: 1.8;
+  }
+  .world-scene .room-hotspot .room-tag text {
+    paint-order: stroke;
+    stroke: rgba(255,250,240,.8);
+    stroke-width: .7px;
+  }
+  .book-page-turn {
+    box-shadow: 0 14px 30px -22px rgba(83, 55, 45, .45);
+  }
+  :where(main) .rounded-3xl,
+  :where(main) .rounded-\\[1\\.75rem\\],
+  :where(main) .rounded-\\[1\\.6rem\\] {
+    border-color: rgba(174, 143, 128, .28);
+  }
+  :where(main) input,
+  :where(main) textarea,
+  :where(main) select {
+    background-color: #fffdf9;
+    border-color: rgba(174, 143, 128, .35);
+    border-radius: .9rem;
+  }
+  :where(main) button:not([role="switch"]) {
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+  :where(main) button:not([role="switch"]):active { transform: translateY(1px) scale(.99); }
+}
+@media (min-width: 768px) {
+  header > div { min-height: 4.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-scene { filter: none; }
+}
