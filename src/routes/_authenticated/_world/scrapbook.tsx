@@ -103,7 +103,7 @@ function ScrapbookPage() {
             const habitChecks = data.habitLogs.filter((row) => row.log_date.startsWith(month)).length;
             const photos = monthPhotos(entries, memories, evidence);
             const highlights = pickHighlights(entries, 3);
-            const reflection = monthlyPerspective({ completed: done, total: goals.length, entries: entries.length, memories: memories.length, minutes, habitChecks });
+            const reflection = monthlyPerspective({ completed: done, total: goals.length, entries: entries.length, memories: memories.length, evidence: evidence.length, minutes, habitChecks });
             return (
               <article key={month} className="book-page-turn book-leaf relative overflow-hidden rounded-[1.75rem] border border-[#e4d5c7] bg-[linear-gradient(90deg,#eadfd5_0%,#fffdf9_4%,#fffdf9_96%,#eee2d8_100%)] p-5 shadow-[0_18px_42px_rgba(100,72,83,.18)] sm:p-8">
                 <span aria-hidden="true" className="absolute -right-5 -top-7 rotate-12 text-8xl text-[#e9dce7] opacity-50">✿</span>
