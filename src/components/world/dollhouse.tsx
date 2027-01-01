@@ -225,6 +225,13 @@ export function Dollhouse({ world, night, timeOfDay = night ? "night" : "afterno
       <g className="flutter" transform="translate(140 350) scale(.7)" fill="var(--rose)" stroke="var(--paper)" strokeWidth="2"><path d="M0 0q-28-28-31-6q-2 16 27 15q-22 19-8 26q15 3 17-25q10 29 25 17q10-13-13-25q27 2 24-14q-4-19-31 12Z"/></g>
       {[[450,735,18,8],[490,758,16,7],[530,735,20,8],[570,760,15,7],[610,735,17,7]].map(([x,y,rx,ry],i)=><ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} fill="var(--w-frame)" stroke="var(--w-frame-edge)" strokeWidth="2" transform={"rotate("+(i%2?12:-8)+" "+x+" "+y+")"}/>)}
       <g className="night-veil" opacity=".16"><rect x="180" y="100" width="1000" height="650" fill="var(--w-night)"/></g>
+      {/* Approved full-resolution storybook illustration; room hotspots and live doll remain interactive above it. */}
+      <image href="/images/dollhouse-world.png" x="0" y="-14" width="1200" height="836" preserveAspectRatio="xMidYMid slice" />
+      {doll("memory",650,250,.86)}
+      {doll("bedroom",265,442,.78)}
+      {doll("study",600,442,.78)}
+      {doll("kitchen",570,686,.78)}
+      {doll("garden",950,690,.78)}
       {/* ---- hotspots, last so they sit above the drawing ---- */}
       {room("memory", <path d="M212 256L274 110H726L788 256Z" />, { x: tall ? 412 : 442, y: tall ? 236 : 238 })}
       {room("bedroom", <rect x="212" y="268" width="282" height="208" rx="3" />, { x: 222, y: tall ? 430 : 443 })}
