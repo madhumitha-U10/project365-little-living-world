@@ -213,7 +213,7 @@ const habitInput = z.object({
   id: z.string().uuid().optional(),
   name: z.string().trim().min(1, "Give your habit a name.").max(80),
   category: categorySchema,
-  scheduledDays: z.array(z.number().int().min(1).max(7)).min(1).max(7),
+  scheduledDays: z.array(z.number().int().min(1).max(7)).min(1).max(7).refine((days) => new Set(days).size === days.length, "Choose each weekday only once."),
   color: colorSchema,
   archived: z.boolean().optional(),
 });
