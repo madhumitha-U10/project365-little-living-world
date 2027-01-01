@@ -708,3 +708,20 @@ $$;
 REVOKE ALL ON FUNCTION public.reward_story(text) FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.reward_story(text) TO authenticated;
 commit;
+
+ 
+-- Weekly weekday schedules for the habit and skill plans.
+ALTER TABLE public.habits
+  ADD COLUMN scheduled_days smallint[] NOT NULL DEFAULT ARRAY[1,3,5]::smallint[];
+ALTER TABLE public.skills
+  ADD COLUMN scheduled_days smallint[] NOT NULL DEFAULT ARRAY[1,3,5]::smallint[];
+ALTER TABLE public.habits
+  ADD CONSTRAINT habits_scheduled_days_valid CHECK (
+    cardinality(scheduled_days) BETWEEN 1 AND 7
+    AND scheduled_days <@ ARRAY[1,2,3,4,5,6,7]::smallint[]
+  );
+ALTER TABLE public.skills
+  ADD CONSTRAINT skills_scheduled_days_valid CHECK (
+    cardinality(scheduled_days) BETWEEN 1 AND 7
+    AND scheduled_days <@ ARRAY[1,2,3,4,5,6,7]::smallint[]
+  );
