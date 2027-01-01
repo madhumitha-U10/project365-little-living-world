@@ -46,7 +46,7 @@ export function getHabitWeekStats(scheduledDays: number[], dates: string[], toda
   const due = week.filter((day) => day <= today && scheduledDays.includes(weekdayForDateKey(day)));
   const done = due.filter((day) => completed.has(day)).length;
   // Today is not treated as overdue until it is completed or the day has ended.
-  const expected = due.filter((day) => day < today || completed.has(day)).length;
+  const expected = due.length;
   return { done, expected, percent: expected ? Math.round((done / expected) * 100) : 0, scheduledThisWeek: week.filter((day) => scheduledDays.includes(weekdayForDateKey(day))).length };
 }
 
