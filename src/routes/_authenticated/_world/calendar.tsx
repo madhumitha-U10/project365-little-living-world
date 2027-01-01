@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { addDays, eachDayOfInterval, endOfMonth, format, getDay, isAfter, isSameDay, startOfMonth } from "date-fns";
+import { eachDayOfInterval, endOfMonth, format, getDay, isAfter, startOfMonth } from "date-fns";
 import { BookOpen, Camera, ChevronLeft, ChevronRight, Sprout, Sparkles } from "lucide-react";
 import { PageHeader, WorldError, WorldPending } from "@/components/shared/bits";
 import { Button } from "@/components/ui/button";
