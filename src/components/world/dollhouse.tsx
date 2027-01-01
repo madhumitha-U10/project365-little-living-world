@@ -53,7 +53,6 @@ export function Dollhouse({ night, timeOfDay = night ? "night" : "afternoon", fo
       <g fill="#f6dce3"><circle cx="75" cy="610" r="12"/><circle cx="105" cy="585" r="13"/><circle cx="145" cy="612" r="11"/><circle cx="878" cy="610" r="12"/><circle cx="915" cy="590" r="13"/><circle cx="945" cy="625" r="11"/></g>
       <g fill="#e6b45f"><circle cx="108" cy="585" r="5"/><circle cx="915" cy="590" r="5"/></g>
       <g className="character-breathe">
-        <!-- single girl companion -->
         <path d="M405 355c-24-98 25-185 100-185 82 0 124 83 93 189l-24 92H425Z" fill="url(#hair)"/>
         <ellipse cx="504" cy="278" rx="91" ry="111" fill="#efc9ac"/>
         <path d="M414 273c-12-105 43-139 98-133 71 8 105 64 89 137-16-29-35-42-54-52-38 34-83 43-133 48Z" fill="url(#hair)"/>
