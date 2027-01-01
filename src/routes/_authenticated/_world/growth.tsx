@@ -50,16 +50,16 @@ function GrowthPage() {
   const resting = [...data.habits.filter((habit) => habit.archived), ...data.skills.filter((skill) => skill.archived)];
   return (
     <div className="mx-auto max-w-6xl pb-10">
-      <PageHeader title="My Growth Garden" line="A little studio for the habits you tend and the skills you are learning." />
-      <div className="relative mb-7 overflow-hidden rounded-[2rem] border border-[#eadccf] bg-gradient-to-br from-[#fff8ed] via-[#f9edf2] to-[#edf3e8] px-6 py-7 shadow-sm sm:px-8"><span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-8 rotate-12 text-7xl opacity-20">✿</span><p className="font-serif text-2xl text-[#755b63]">Little steps make lovely things grow.</p><p className="mt-2 max-w-xl text-sm leading-6 text-[#806e70]">Your chosen days are your plan. Rest days are not missed days. Every real check-in and learning session adds to your story.</p><div className="mt-5 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-white/80 px-3 py-1.5 text-[#765b63]">✿ Gentle consistency</span><span className="rounded-full bg-white/80 px-3 py-1.5 text-[#695d7c]">✧ Real progress only</span><span className="rounded-full bg-white/80 px-3 py-1.5 text-[#617456]">♡ Your own pace</span></div></div>
+      <PageHeader title="My Growth Garden" line="Add your habits and skills once. They stay active all month, with your chosen weekdays repeating every week." />
+      <div className="relative mb-7 overflow-hidden rounded-[2rem] border border-[#eadccf] bg-gradient-to-br from-[#fff8ed] via-[#f9edf2] to-[#edf3e8] px-6 py-7 shadow-sm sm:px-8"><span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-8 rotate-12 text-7xl opacity-20">✿</span><p className="font-serif text-2xl text-[#755b63]">Little steps make lovely things grow.</p><p className="mt-2 max-w-xl text-sm leading-6 text-[#806e70]">Add a habit or skill once and keep it for the whole month. Your selected weekdays repeat every week; rest days never count as missed. Update your plan whenever a new month begins.</p><div className="mt-5 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-white/80 px-3 py-1.5 text-[#765b63]">✿ Gentle consistency</span><span className="rounded-full bg-white/80 px-3 py-1.5 text-[#695d7c]">✧ Real progress only</span><span className="rounded-full bg-white/80 px-3 py-1.5 text-[#617456]">♡ Your own pace</span></div></div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-ink-soft">{habits.length} active habits · {skills.length} growing skills</p><Button className="rounded-full bg-[#806b85] px-6 shadow-md hover:bg-[#6e5b73]" onClick={() => setOpen({ kind: "combined" })}><Plus className="mr-1" />Add to my garden</Button></div>
-      <GrowthCharts habits={habits} habitLogs={data.habitLogs} skillSessions={data.skillSessions} today={worldMood.today} />
+      <GrowthCharts habits={habits} habitLogs={data.habitLogs} skills={skills} skillSessions={data.skillSessions} today={worldMood.today} />
       <section aria-labelledby="habits" className="rounded-[2rem] border border-[#eee2d7] bg-gradient-to-br from-[#fffdf9] to-[#fff8f0] p-5 shadow-sm sm:p-7">
-        <div className="mb-4 flex items-center justify-between gap-3"><div><p className="eyebrow mb-1">Your rhythm, your rules</p><h2 id="habits" className="display-title text-3xl text-[#765b63]">My Habit Garden</h2><p className="mt-1 text-sm text-muted-foreground">Only selected weekdays count toward completion and streaks.</p></div></div>
+        <div className="mb-4 flex items-center justify-between gap-3"><div><p className="eyebrow mb-1">Your rhythm, your rules</p><h2 id="habits" className="display-title text-3xl text-[#765b63]">My Habit Garden</h2><p className="mt-1 text-sm text-muted-foreground">Your chosen weekdays repeat every week. Only those days count toward completion and streaks.</p></div></div>
         {habits.length === 0 ? <Empty activity="gardening" title="Plant something small" line="A glass of water, a short walk, a page before bed. Each check-in blooms in your garden." /> : <ul className="divide-y divide-[#eee5dc] rounded-3xl border border-[#f0e8df] bg-white/85 px-5 shadow-sm sm:px-7">{habits.map((habit) => <HabitRow key={habit.id} habit={habit} logs={data.habitLogs} onEdit={() => setOpen({ kind: "habit", item: habit })} />)}</ul>}
       </section>
       <section aria-labelledby="skills" className="mt-8 rounded-[2rem] border border-[#e5e1ed] bg-gradient-to-br from-[#fffdfb] via-[#faf6ff] to-[#f2edf8] p-5 shadow-sm sm:p-7">
-        <div className="mb-4 flex items-center justify-between gap-3"><div><p className="eyebrow mb-1">Curiosity becomes capability</p><h2 id="skills" className="display-title text-3xl text-[#695d7c]">My Skill Studio</h2><p className="mt-1 text-sm text-muted-foreground">Build skills through focused sessions, small milestones and saved evidence.</p></div></div>
+        <div className="mb-4 flex items-center justify-between gap-3"><div><p className="eyebrow mb-1">Curiosity becomes capability</p><h2 id="skills" className="display-title text-3xl text-[#695d7c]">My Skill Studio</h2><p className="mt-1 text-sm text-muted-foreground">Your skill stays active all month. Follow your chosen learning days, log real sessions and save evidence.</p></div></div>
         <div className="mb-5 rounded-2xl border border-[#e8dfec] bg-white/80 p-4">
           <p className="mb-3 text-sm font-medium">Explore a skill shelf — choose only what interests you.</p>
           <div className="flex flex-wrap gap-2">{SKILL_TRACKS.map((track) => <Button key={track.key} type="button" size="sm" variant="outline" onClick={() => setOpen({ kind: "skill", item: null, track: track.key })}>{track.name}</Button>)}</div>
@@ -167,7 +167,7 @@ function CombinedForm({ onDone }: { onDone: () => void }) {
   const skillSave = useAction(useServerFn(saveSkill), { success: "Skill added to your shelf" });
   const busy = habitSave.isPending || skillSave.isPending;
   return (
-    <FormFrame title="Add to my garden" line="Plant a little ritual and grow a new skill in one place." busy={busy} onDone={onDone} onSubmit={() => {
+    <FormFrame title="Add to my garden" line="Add either or both once. They stay in your garden throughout the month until you archive or change them." busy={busy} onDone={onDone} onSubmit={() => {
       if (habitName.trim()) habitSave.mutate({ name: habitName.trim(), category: habitCategory, scheduledDays: habitDays, color: "sage" });
       if (skillName.trim()) skillSave.mutate({ name: skillName.trim(), category: skillCategory, scheduledDays: skillDays, weeklyGoalMinutes: skillDays.length * Number(skillMinutesPerDay), track: null, parentId: null });
       onDone();
@@ -175,20 +175,20 @@ function CombinedForm({ onDone }: { onDone: () => void }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <section className="rounded-3xl border border-[#e8e3d5] bg-[#f8f7ed] p-4">
           <p className="mb-1 font-serif text-xl text-[#6d765b]">A little ritual</p>
-          <p className="mb-3 text-xs text-[#7d806e]">Optional · add a habit</p>
+          <p className="mb-3 text-xs text-[#7d806e]">Optional · stays active all month</p>
           <Field label="Habit name">{(id) => <Input id={id} maxLength={80} placeholder="e.g. Morning stretch" value={habitName} onChange={(event) => setHabitName(event.target.value)} />}</Field>
           <div className="mt-3"><Field label="Category">{(id) => <Choice id={id} value={habitCategory} onChange={setHabitCategory} options={CATEGORIES} />}</Field></div>
           <div className="mt-3"><WeekdayPicker label="Habit days" value={habitDays} onChange={setHabitDays} /></div>
         </section>
         <section className="rounded-3xl border border-[#e6deeb] bg-[#f7f2fa] p-4">
           <p className="mb-1 font-serif text-xl text-[#766181]">A growing skill</p>
-          <p className="mb-3 text-xs text-[#81758a]">Optional · add a skill</p>
+          <p className="mb-3 text-xs text-[#81758a]">Optional · stays active all month</p>
           <Field label="Skill name">{(id) => <Input id={id} maxLength={80} placeholder="e.g. Linux" value={skillName} onChange={(event) => setSkillName(event.target.value)} />}</Field>
           <div className="mt-3"><Field label="Category">{(id) => <Choice id={id} value={skillCategory} onChange={setSkillCategory} options={CATEGORIES} />}</Field></div>
           <div className="mt-3"><WeekdayPicker label="Skill days" value={skillDays} onChange={setSkillDays} /></div><div className="mt-3"><Field label="Minutes each selected day">{(id) => <Input id={id} type="number" min={5} max={960} value={skillMinutesPerDay} onChange={(event) => setSkillMinutesPerDay(event.target.value)} />}</Field></div><p className="mt-2 text-xs text-[#81758a]">Weekly plan: {skillDays.length * Number(skillMinutesPerDay)} minutes</p>
         </section>
       </div>
-      <p className="text-xs text-ink-soft">Fill in either one or both. Leave the other blank.</p>
+      <p className="text-xs text-ink-soft">Your entries stay active month-long; selected weekdays repeat each week. Fill in either one or both.</p>
     </FormFrame>
   );
 }
