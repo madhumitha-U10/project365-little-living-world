@@ -170,11 +170,14 @@ function Editor({ entry, defaultDate, onDone }: { entry: JournalEntry | null; de
         <MoodPicker value={mood} onChange={setMood} />
         <Field label="Tags (optional)" hint="Separate with commas, up to eight.">{(id) => <Input id={id} value={tags} placeholder="learning, little wins" onChange={(event) => setTags(event.target.value)} />}</Field>
         <PhotoField value={photo} onChange={setPhoto} />
-        <Field label="More photos (optional)" hint={`Add up to ${Math.max(0, 5 - extraPaths.length)} additional photos. JPG, PNG, WebP or GIF; 5 MB each.`}>
-          {(id) => <input id={id} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={(event) => setExtraFiles(Array.from(event.target.files ?? []).slice(0, Math.max(0, 5 - extraPaths.length)))} className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-lavender file:px-3 file:py-2" />}
-        </Field>
-        {extraPaths.length > 0 && <div className="flex flex-wrap gap-2">{extraPaths.map((path) => <span key={path} className="rounded-full bg-sage px-3 py-1 text-xs">Saved photo <button type="button" className="ml-2 underline" onClick={() => setExtraPaths((current) => current.filter((item) => item !== path))}>Remove</button></span>)}</div>}
-        {extraFiles.length > 0 && <p className="text-sm text-ink-soft">{extraFiles.length} new photo(s) selected.</p>}
+        <section className="space-y-3 rounded-2xl border border-dashed border-[#d9c7d3] bg-[#faf6f8] p-4">
+          <div><h3 className="font-semibold text-[#765b63]">Evidence photos</h3><p className="mt-1 text-sm text-ink-soft">Add certificates, project screenshots, learning proof or little moments. They will appear in this month’s journal page after the month ends.</p></div>
+          <Field label="Upload evidence" hint={`Up to ${Math.max(0, 5 - extraPaths.length)} more photos · JPG, PNG, WebP or GIF · 5 MB each.`}>
+            {(id) => <input id={id} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={(event) => setExtraFiles(Array.from(event.target.files ?? []).slice(0, Math.max(0, 5 - extraPaths.length)))} className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-lavender file:px-3 file:py-2" />}
+          </Field>
+          {extraPaths.length > 0 && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{extraPaths.map((path) => <div key={path} className="relative"><WorldPhoto path={path} alt="Saved evidence photo" className="aspect-square w-full rounded-lg object-cover" /><button type="button" className="mt-1 text-xs underline" onClick={() => setExtraPaths((current) => current.filter((item) => item !== path))}>Remove photo</button></div>)}</div>}
+          {extraFiles.length > 0 && <p className="text-sm text-ink-soft">Selected: {extraFiles.map((file) => file.name).join(", ")}</p>}
+        </section>
         <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onDone}>Cancel</Button><Button type="submit" disabled={save.isPending || !(composeContent(sections, content).trim())}>{save.isPending ? "Saving…" : "Save page"}</Button></div>
       </form>
     </DialogContent>
