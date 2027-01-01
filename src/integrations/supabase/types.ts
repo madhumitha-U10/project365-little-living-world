@@ -65,6 +65,7 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          scheduled_days: number[]
           updated_at: string
           user_id: string
           weekly_goal: number
@@ -77,6 +78,7 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          scheduled_days?: number[]
           updated_at?: string
           user_id?: string
           weekly_goal?: number
@@ -88,6 +90,7 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          scheduled_days?: number[]
           updated_at?: string
           user_id?: string
           weekly_goal?: number
@@ -860,6 +863,7 @@ export type Database = {
           id: string
           name: string
           parent_id: string | null
+          scheduled_days: number[]
           track: string | null
           updated_at: string
           user_id: string
@@ -873,6 +877,7 @@ export type Database = {
           id?: string
           name: string
           parent_id?: string | null
+          scheduled_days?: number[]
           track?: string | null
           updated_at?: string
           user_id?: string
@@ -885,6 +890,7 @@ export type Database = {
           id?: string
           name?: string
           parent_id?: string | null
+          scheduled_days?: number[]
           track?: string | null
           updated_at?: string
           user_id?: string
