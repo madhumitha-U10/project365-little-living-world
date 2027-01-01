@@ -213,7 +213,7 @@ const habitInput = z.object({
   id: z.string().uuid().optional(),
   name: z.string().trim().min(1, "Give your habit a name.").max(80),
   category: categorySchema,
-  weeklyGoal: z.number().int().min(1).max(7),
+  scheduledDays: z.array(z.number().int().min(1).max(7)).min(1).max(7),
   color: colorSchema,
   archived: z.boolean().optional(),
 });
@@ -225,7 +225,8 @@ export const saveHabit = createServerFn({ method: "POST" })
     const values = {
       name: data.name,
       category: data.category,
-      weekly_goal: data.weeklyGoal,
+      weekly_goal: data.scheduledDays.length,
+      scheduled_days: data.scheduledDays,
       color: data.color,
     };
     if (data.id) {
@@ -305,6 +306,7 @@ const skillInput = z.object({
   name: z.string().trim().min(1, "Give your skill a name.").max(80),
   category: categorySchema,
   weeklyGoalMinutes: z.number().int().min(15).max(10080),
+  scheduledDays: z.array(z.number().int().min(1).max(7)).min(1).max(7),
   track: z.string().trim().max(40).nullable().optional(),
   parentId: z.string().uuid().nullable().optional(),
   archived: z.boolean().optional(),
@@ -318,6 +320,7 @@ export const saveSkill = createServerFn({ method: "POST" })
       name: data.name,
       category: data.category,
       weekly_goal_minutes: data.weeklyGoalMinutes,
+      scheduled_days: data.scheduledDays,
       track: data.track ?? null,
       parent_id: data.parentId ?? null,
     };
