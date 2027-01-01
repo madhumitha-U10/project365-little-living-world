@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { HabitWeek } from "@/components/world/habit-week";
+import { WeekdayPicker, WeekdaySummary } from "@/components/world/weekday-picker";
 import { useWorldMood } from "@/components/world/world-context";
 import { useAction } from "@/hooks/use-action";
 import { getBestStreak, getCurrentRun, getWeekCount, getWeekDateKeys } from "@/lib/growth";
@@ -78,8 +79,8 @@ function GrowthPage() {
   );
 }
 
-const habitValues = (habit: Habit) => ({ id: habit.id, name: habit.name, category: asCategory(habit.category), weeklyGoal: habit.weekly_goal, color: asColor(habit.color) });
-const skillValues = (skill: Skill) => ({ id: skill.id, name: skill.name, category: asCategory(skill.category), weeklyGoalMinutes: skill.weekly_goal_minutes, track: skill.track, parentId: skill.parent_id });
+const habitValues = (habit: Habit) => ({ id: habit.id, name: habit.name, category: asCategory(habit.category), scheduledDays: habit.scheduled_days, color: asColor(habit.color) });
+const skillValues = (skill: Skill) => ({ id: skill.id, name: skill.name, category: asCategory(skill.category), weeklyGoalMinutes: skill.weekly_goal_minutes, scheduledDays: skill.scheduled_days, track: skill.track, parentId: skill.parent_id });
 
 function RowMenu({ name, onEdit, onArchive, onDelete }: { name: string; onEdit: () => void; onArchive: () => void; onDelete: () => void }) {
   return (
@@ -106,7 +107,7 @@ function HabitRow({ habit, logs, onEdit }: { habit: Habit; logs: HabitLog[]; onE
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 py-5 md:grid-cols-[minmax(0,1fr)_19rem_auto]">
       <div className="min-w-0">
         <h3 className="flex items-center gap-2.5 text-lg font-semibold"><span className={cn("size-4 shrink-0 rounded-full", TINT[habit.color])} aria-hidden="true" /><span className="min-w-0 break-words">{habit.name}</span></h3>
-        <p className="mt-1 text-sm text-ink-soft">{categoryLabel(habit.category)}. {count >= habit.weekly_goal ? `Your ${habit.weekly_goal} for this week, done` : `${count} of ${habit.weekly_goal} this week`}{run > 1 ? `, ${run} days in a row` : dates.length > 0 ? `, best run ${getBestStreak(dates)}` : ""}.</p>
+        <p className="mt-1 text-sm text-ink-soft">{categoryLabel(habit.category)} · {count} of {habit.weekly_goal} check-ins this week{run > 1 ? ` · ${run} days in a row` : dates.length > 0 ? ` · best run ${getBestStreak(dates)}` : ""}</p><div className="mt-2"><WeekdaySummary days={habit.scheduled_days} /></div>
       </div>
       <div className="max-md:col-span-2 max-md:row-start-2"><HabitWeek habit={habit} logs={logs} /></div>
       <RowMenu name={habit.name} onEdit={onEdit} onArchive={() => save.mutate({ ...habitValues(habit), archived: true })} onDelete={() => setConfirm(true)} />
@@ -128,7 +129,7 @@ function SkillCard({ skill, sessions, onEdit, onAddSubskill, onLog, onProof }: {
     <li className="rounded-3xl border border-[#eee5f0] bg-white/90 p-5 shadow-sm sm:p-6">
       <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="text-lg font-semibold break-words">{skill.name}</h3><p className="text-sm text-ink-soft">{categoryLabel(skill.category)}{total > 0 && `. ${formatMinutes(total)} in all`}</p></div><RowMenu name={skill.name} onEdit={onEdit} onArchive={() => save.mutate({ ...skillValues(skill), archived: true })} onDelete={() => setConfirm(true)} /></div>
       <div className="mt-4 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`${skill.name} this week`} aria-valuemin={0} aria-valuemax={skill.weekly_goal_minutes} aria-valuenow={Math.min(minutes, skill.weekly_goal_minutes)}><div className="h-full rounded-full bg-lavender-deep transition-[width] duration-500" style={{ width: `${Math.min(100, (minutes / skill.weekly_goal_minutes) * 100)}%` }} /></div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="text-sm">{formatMinutes(minutes)} of {formatMinutes(skill.weekly_goal_minutes)} this week</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="ghost" onClick={onProof}>Milestones</Button><Button size="sm" variant="ghost" onClick={onAddSubskill}>Add subskill</Button><Button size="sm" variant="secondary" onClick={onLog} aria-label={`Log time for ${skill.name}`}><Plus />Log time</Button></div></div>
+      <div className="mt-3"><WeekdaySummary days={skill.scheduled_days} /></div><div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="text-sm">{formatMinutes(minutes)} of {formatMinutes(skill.weekly_goal_minutes)} this week</p><div className="flex flex-wrap gap-2"><Button size="sm" variant="ghost" onClick={onProof}>Milestones</Button><Button size="sm" variant="ghost" onClick={onAddSubskill}>Add subskill</Button><Button size="sm" variant="secondary" onClick={onLog} aria-label={`Log time for ${skill.name}`}><Plus />Log time</Button></div></div>
       {sessions.length > 0 && <ul className="mt-4 border-t border-border pt-2 text-sm">{sessions.slice(0, 3).map((session) => <li key={session.id} className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-ink-soft">{format(parseLocalDate(session.session_date), "MMM d")}, {formatMinutes(session.minutes)}{session.note && `: ${session.note}`}</span><Button variant="ghost" size="icon" aria-label={`Remove ${session.minutes} minute session`} disabled={undo.isPending} onClick={() => undo.mutate({ id: session.id })}><X /></Button></li>)}</ul>}
       <ConfirmDelete open={confirm} onOpenChange={setConfirm} title={`Delete ${skill.name}?`} line="Its sessions go too. If you only want a break, let it rest instead. Your stars stay either way." onConfirm={() => remove.mutate({ id: skill.id })} />
     </li>
@@ -155,16 +156,16 @@ function CombinedForm({ onDone }: { onDone: () => void }) {
   const [skillName, setSkillName] = useState("");
   const [habitCategory, setHabitCategory] = useState(() => asCategory("wellbeing"));
   const [skillCategory, setSkillCategory] = useState(() => asCategory("learning"));
-  const [habitGoal, setHabitGoal] = useState("3");
-  const [skillDays, setSkillDays] = useState("3");
+  const [habitDays, setHabitDays] = useState<number[]>([1, 3, 5]);
+  const [skillDays, setSkillDays] = useState<number[]>([1, 3, 5]);
   const [skillMinutesPerDay, setSkillMinutesPerDay] = useState("40");
   const habitSave = useAction(useServerFn(saveHabit), { success: "Habit planted" });
   const skillSave = useAction(useServerFn(saveSkill), { success: "Skill added to your shelf" });
   const busy = habitSave.isPending || skillSave.isPending;
   return (
     <FormFrame title="Add to my garden" line="Plant a little ritual and grow a new skill in one place." busy={busy} onDone={onDone} onSubmit={() => {
-      if (habitName.trim()) habitSave.mutate({ name: habitName.trim(), category: habitCategory, weeklyGoal: Number(habitGoal), color: "sage" });
-      if (skillName.trim()) skillSave.mutate({ name: skillName.trim(), category: skillCategory, weeklyGoalMinutes: Number(skillDays) * Number(skillMinutesPerDay), track: null, parentId: null });
+      if (habitName.trim()) habitSave.mutate({ name: habitName.trim(), category: habitCategory, scheduledDays: habitDays, color: "sage" });
+      if (skillName.trim()) skillSave.mutate({ name: skillName.trim(), category: skillCategory, scheduledDays: skillDays, weeklyGoalMinutes: skillDays.length * Number(skillMinutesPerDay), track: null, parentId: null });
       onDone();
     }}>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -173,14 +174,14 @@ function CombinedForm({ onDone }: { onDone: () => void }) {
           <p className="mb-3 text-xs text-[#7d806e]">Optional · add a habit</p>
           <Field label="Habit name">{(id) => <Input id={id} maxLength={80} placeholder="e.g. Morning stretch" value={habitName} onChange={(event) => setHabitName(event.target.value)} />}</Field>
           <div className="mt-3"><Field label="Category">{(id) => <Choice id={id} value={habitCategory} onChange={setHabitCategory} options={CATEGORIES} />}</Field></div>
-          <div className="mt-3"><Field label="Days each week">{(id) => <Choice id={id} value={habitGoal} onChange={setHabitGoal} options={["1","2","3","4","5","6","7"].map((key) => ({ key, label: key }))} />}</Field></div>
+          <div className="mt-3"><WeekdayPicker label="Habit days" value={habitDays} onChange={setHabitDays} /></div>
         </section>
         <section className="rounded-3xl border border-[#e6deeb] bg-[#f7f2fa] p-4">
           <p className="mb-1 font-serif text-xl text-[#766181]">A growing skill</p>
           <p className="mb-3 text-xs text-[#81758a]">Optional · add a skill</p>
           <Field label="Skill name">{(id) => <Input id={id} maxLength={80} placeholder="e.g. Linux" value={skillName} onChange={(event) => setSkillName(event.target.value)} />}</Field>
           <div className="mt-3"><Field label="Category">{(id) => <Choice id={id} value={skillCategory} onChange={setSkillCategory} options={CATEGORIES} />}</Field></div>
-          <div className="mt-3 grid grid-cols-2 gap-3"><Field label="Days each week">{(id) => <Choice id={id} value={skillDays} onChange={setSkillDays} options={["1","2","3","4","5","6","7"].map((key) => ({ key, label: key }))} />}</Field><Field label="Minutes each day">{(id) => <Input id={id} type="number" min={5} max={960} value={skillMinutesPerDay} onChange={(event) => setSkillMinutesPerDay(event.target.value)} />}</Field></div><p className="mt-2 text-xs text-[#81758a]">Weekly plan: {Number(skillDays) * Number(skillMinutesPerDay)} minutes</p>
+          <div className="mt-3"><WeekdayPicker label="Skill days" value={skillDays} onChange={setSkillDays} /></div><div className="mt-3"><Field label="Minutes each selected day">{(id) => <Input id={id} type="number" min={5} max={960} value={skillMinutesPerDay} onChange={(event) => setSkillMinutesPerDay(event.target.value)} />}</Field></div><p className="mt-2 text-xs text-[#81758a]">Weekly plan: {skillDays.length * Number(skillMinutesPerDay)} minutes</p>
         </section>
       </div>
       <p className="text-xs text-ink-soft">Fill in either one or both. Leave the other blank.</p>
@@ -191,15 +192,15 @@ function CombinedForm({ onDone }: { onDone: () => void }) {
 function HabitForm({ habit, onDone }: { habit: Habit | null; onDone: () => void }) {
   const [name, setName] = useState(habit?.name ?? "");
   const [category, setCategory] = useState(() => asCategory(habit?.category ?? "wellbeing"));
-  const [goal, setGoal] = useState(String(habit?.weekly_goal ?? 3));
+  const [scheduledDays, setScheduledDays] = useState<number[]>(habit?.scheduled_days ?? [1, 3, 5]);
   const [color, setColor] = useState(() => asColor(habit?.color ?? "sage"));
   const save = useAction(useServerFn(saveHabit), { success: habit ? "Habit updated" : "Planted", onDone });
   return (
-    <FormFrame title={habit ? "Edit habit" : "A new habit"} line="Keep it small enough for a tired day." busy={save.isPending} onDone={onDone} onSubmit={() => save.mutate({ ...(habit ? { id: habit.id } : {}), name, category, weeklyGoal: Number(goal), color })}>
+    <FormFrame title={habit ? "Edit habit" : "A new habit"} line="Keep it small enough for a tired day." busy={save.isPending} onDone={onDone} onSubmit={() => save.mutate({ ...(habit ? { id: habit.id } : {}), name, category, scheduledDays, color })}>
       <Field label="Name">{(id) => <Input id={id} required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Kind">{(id) => <Choice id={id} value={category} onChange={setCategory} options={CATEGORIES} />}</Field>
-        <Field label="Days a week">{(id) => <Choice id={id} value={goal} onChange={setGoal} options={["1", "2", "3", "4", "5", "6", "7"].map((key) => ({ key, label: key }))} />}</Field>
+        <div><WeekdayPicker label="Choose habit days" value={scheduledDays} onChange={setScheduledDays} /></div>
       </div>
       <ColorPicker legend="Colour" value={color} onChange={setColor} />
     </FormFrame>
@@ -210,20 +211,20 @@ function SkillForm({ skill, trackKey, parentId, onDone }: { skill: Skill | null;
   const selectedTrack = SKILL_TRACKS.find((track) => track.key === (skill?.track ?? trackKey));
   const [name, setName] = useState(skill?.name ?? (parentId ? selectedTrack?.subskills[0] : selectedTrack?.name) ?? "");
   const [category, setCategory] = useState(() => asCategory(skill?.category ?? (selectedTrack?.category ?? "learning")));
-  const [days, setDays] = useState("3");
+  const [scheduledDays, setScheduledDays] = useState<number[]>(skill?.scheduled_days ?? [1, 3, 5]);
   const [hours, setHours] = useState(String(Math.floor((skill?.weekly_goal_minutes ?? 120) / 3 / 60)));
   const [minutes, setMinutes] = useState(String(Math.round((skill?.weekly_goal_minutes ?? 120) / 3) % 60));
-  const weeklyMinutes = Number(days) * (Number(hours) * 60 + Number(minutes));
+  const weeklyMinutes = scheduledDays.length * (Number(hours) * 60 + Number(minutes));
   const save = useAction(useServerFn(saveSkill), { success: skill ? "Skill updated" : "A space is ready on the shelf", onDone });
   return (
-    <FormFrame title={skill ? "Edit skill" : "A new skill"} line="Choose days per week and time per day. Your weekly plan is calculated automatically." busy={save.isPending} onDone={onDone} onSubmit={() => save.mutate({ ...(skill ? { id: skill.id } : {}), name, category, weeklyGoalMinutes: Math.max(15, weeklyMinutes), track: skill?.track ?? trackKey ?? null, parentId: skill?.parent_id ?? parentId ?? null })}>
+    <FormFrame title={skill ? "Edit skill" : "A new skill"} line="Choose days per week and time per day. Your weekly plan is calculated automatically." busy={save.isPending} onDone={onDone} onSubmit={() => save.mutate({ ...(skill ? { id: skill.id } : {}), name, category, weeklyGoalMinutes: Math.max(15, weeklyMinutes), scheduledDays, track: skill?.track ?? trackKey ?? null, parentId: skill?.parent_id ?? parentId ?? null })}>
       {parentId && selectedTrack && <div><p className="mb-2 text-sm font-medium">Suggested subskills</p><div className="flex flex-wrap gap-2">{selectedTrack.subskills.map((item) => <Button key={item} type="button" size="sm" variant={name === item ? "default" : "outline"} onClick={() => setName(item)}>{item}</Button>)}</div></div>}
       <Field label={parentId ? "Subskill name" : "Name"}>{(id) => <Input id={id} required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
       <Field label="Kind">{(id) => <Choice id={id} value={category} onChange={setCategory} options={CATEGORIES} />}</Field>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Days per week">{(id) => <Choice id={id} value={days} onChange={setDays} options={["1", "2", "3", "4", "5", "6", "7"].map((key) => ({ key, label: key }))} />}</Field>
-        <Field label="Hours per day">{(id) => <Input id={id} type="number" min={0} max={16} value={hours} onChange={(event) => setHours(event.target.value)} />}</Field>
-        <Field label="Minutes per day">{(id) => <Input id={id} type="number" min={0} max={59} value={minutes} onChange={(event) => setMinutes(event.target.value)} />}</Field>
+      <WeekdayPicker label="Choose skill days" value={scheduledDays} onChange={setScheduledDays} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Hours per selected day">{(id) => <Input id={id} type="number" min={0} max={16} value={hours} onChange={(event) => setHours(event.target.value)} />}</Field>
+        <Field label="Minutes per selected day">{(id) => <Input id={id} type="number" min={0} max={59} value={minutes} onChange={(event) => setMinutes(event.target.value)} />}</Field>
       </div>
       <p className="text-sm text-ink-soft">Weekly plan: {Math.floor(weeklyMinutes / 60)} hr {weeklyMinutes % 60} min</p>
     </FormFrame>
