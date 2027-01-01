@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
-import { Archive, ArchiveRestore, Ellipsis, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Ellipsis, Pencil, Plus, Sprout, Sparkles, Target, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { Choice, ColorPicker, ConfirmDelete, Empty, Field, PageHeader, TINT, WorldError, WorldPending } from "@/components/shared/bits";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import { HabitWeek } from "@/components/world/habit-week";
 import { WeekdayPicker, WeekdaySummary } from "@/components/world/weekday-picker";
 import { useWorldMood } from "@/components/world/world-context";
 import { useAction } from "@/hooks/use-action";
-import { getBestStreak, getCurrentRun, getWeekCount, getWeekDateKeys } from "@/lib/growth";
+import { getHabitWeekStats, getScheduledStreak, getWeekDateKeys } from "@/lib/growth";
 import { formatMinutes } from "@/lib/insights";
 import { parseLocalDate } from "@/lib/journey";
 import { growthQueryOptions, type Habit, type HabitLog, type Skill, type SkillSession } from "@/lib/queries";
@@ -48,16 +48,16 @@ function GrowthPage() {
   const skills = data.skills.filter((skill) => !skill.archived);
   const resting = [...data.habits.filter((habit) => habit.archived), ...data.skills.filter((skill) => skill.archived)];
   return (
-    <div className="mx-auto max-w-5xl pb-10">
+    <div className="mx-auto max-w-6xl pb-10">
       <PageHeader title="My Little Task Garden" line="A gentle place for the skills you are growing and the habits you are tending." />\n      <div className="relative mb-8 overflow-hidden rounded-[2rem] border border-[#eadccf] bg-gradient-to-br from-[#fff8ed] via-[#f9edf2] to-[#edf3e8] px-6 py-6 shadow-sm sm:px-8"><span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-8 rotate-12 text-7xl opacity-20">✿</span><p className="font-serif text-xl text-[#755b63]">Little steps make lovely things grow.</p><p className="mt-2 max-w-xl text-sm leading-6 text-[#806e70]">Choose a small task, give it a little time, and let your progress bloom at its own pace.</p></div>
       <div className="mb-7 flex justify-end"><Button className="rounded-full bg-[#806b85] px-6 shadow-md hover:bg-[#6e5b73]" onClick={() => setOpen({ kind: "combined" })}><Plus className="mr-1" />Add to my garden</Button></div>
       <GrowthCharts habitLogs={data.habitLogs} skillSessions={data.skillSessions} />
-      <section aria-labelledby="habits" className="rounded-[2rem] border border-[#eee2d7] bg-[#fffdf9] p-5 shadow-sm sm:p-7">
-        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="habits" className="display-title text-3xl text-[#765b63]">Daily little rituals</h2></div>
+      <section aria-labelledby="habits" className="rounded-[2rem] border border-[#eee2d7] bg-gradient-to-br from-[#fffdf9] to-[#fff8f0] p-5 shadow-sm sm:p-7">
+        <div className="mb-4 flex items-center justify-between gap-3"><div><p className="eyebrow mb-1">Your rhythm, your rules</p><h2 id="habits" className="display-title text-3xl text-[#765b63]">My Habit Garden</h2><p className="mt-1 text-sm text-muted-foreground">Only selected weekdays count toward completion and streaks.</p></div></div>
         {habits.length === 0 ? <Empty activity="gardening" title="Plant something small" line="A glass of water, a short walk, a page before bed. Each check-in blooms in your garden." /> : <ul className="divide-y divide-[#eee5dc] rounded-3xl border border-[#f0e8df] bg-white/85 px-5 shadow-sm sm:px-7">{habits.map((habit) => <HabitRow key={habit.id} habit={habit} logs={data.habitLogs} onEdit={() => setOpen({ kind: "habit", item: habit })} />)}</ul>}
       </section>
-      <section aria-labelledby="skills" className="mt-8 rounded-[2rem] border border-[#e5e1ed] bg-gradient-to-br from-[#fffdfb] to-[#f5f0fa] p-5 shadow-sm sm:p-7">
-        <div className="mb-4 flex items-center justify-between gap-3"><h2 id="skills" className="display-title text-3xl text-[#695d7c]">Things I am learning</h2></div>
+      <section aria-labelledby="skills" className="mt-8 rounded-[2rem] border border-[#e5e1ed] bg-gradient-to-br from-[#fffdfb] via-[#faf6ff] to-[#f2edf8] p-5 shadow-sm sm:p-7">
+        <div className="mb-4 flex items-center justify-between gap-3"><div><p className="eyebrow mb-1">Curiosity becomes capability</p><h2 id="skills" className="display-title text-3xl text-[#695d7c]">My Skill Studio</h2><p className="mt-1 text-sm text-muted-foreground">Build skills through focused sessions, small milestones and saved evidence.</p></div></div>
         <div className="mb-5 rounded-2xl border border-[#e8dfec] bg-white/80 p-4">
           <p className="mb-3 text-sm font-medium">Explore a skill shelf — choose only what interests you.</p>
           <div className="flex flex-wrap gap-2">{SKILL_TRACKS.map((track) => <Button key={track.key} type="button" size="sm" variant="outline" onClick={() => setOpen({ kind: "skill", item: null, track: track.key })}>{track.name}</Button>)}</div>
@@ -107,7 +107,7 @@ function HabitRow({ habit, logs, onEdit }: { habit: Habit; logs: HabitLog[]; onE
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 py-5 md:grid-cols-[minmax(0,1fr)_19rem_auto]">
       <div className="min-w-0">
         <h3 className="flex items-center gap-2.5 text-lg font-semibold"><span className={cn("size-4 shrink-0 rounded-full", TINT[habit.color])} aria-hidden="true" /><span className="min-w-0 break-words">{habit.name}</span></h3>
-        <p className="mt-1 text-sm text-ink-soft">{categoryLabel(habit.category)} · {count} of {habit.weekly_goal} check-ins this week{run > 1 ? ` · ${run} days in a row` : dates.length > 0 ? ` · best run ${getBestStreak(dates)}` : ""}</p><div className="mt-2"><WeekdaySummary days={habit.scheduled_days} /></div>
+        <p className="mt-1 text-sm text-ink-soft">{categoryLabel(habit.category)} · {stats.done} of {stats.expected} due check-ins this week{run > 0 ? ` · ${run} scheduled-day streak` : ""}</p><div className="mt-2"><WeekdaySummary days={habit.scheduled_days} /></div>
       </div>
       <div className="max-md:col-span-2 max-md:row-start-2"><HabitWeek habit={habit} logs={logs} /></div>
       <RowMenu name={habit.name} onEdit={onEdit} onArchive={() => save.mutate({ ...habitValues(habit), archived: true })} onDelete={() => setConfirm(true)} />
