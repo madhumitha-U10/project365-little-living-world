@@ -1,6 +1,6 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { BookHeart, ChartSpline, Home, LogOut, Settings, Sprout, Star, UserRound } from "lucide-react";
+import { BookHeart, CalendarDays, ChartSpline, Home, LogOut, Settings, Sprout, Star, UserRound } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ const NAV = [
   { to: "/home", label: "My World", icon: Home },
   { to: "/monthly-todo", label: "Monthly Plan", icon: Sprout },
   { to: "/growth", label: "Growth", icon: ChartSpline },
+  { to: "/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/scrapbook", label: "Journal Book", icon: BookHeart },
 ] as const;
 
@@ -90,7 +91,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
       <main id="main" className="mobile-safe-bottom mx-auto max-w-7xl px-4 pt-6 sm:px-6 md:pb-20 md:pt-8">{children}</main>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} className="flex min-h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-medium text-ink-soft focus-visible:bg-muted focus-visible:outline-hidden" activeProps={{ className: "text-sage-deep [&_svg]:fill-sage" }}>
               <Icon className="size-5" aria-hidden="true" />{label}
