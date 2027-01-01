@@ -9,7 +9,7 @@ export function GrowthCharts({ habits, habitLogs, skillSessions, today }: { habi
   const days = dates.map((key) => {
     const plannedHabits = habits.filter((habit) => habit.scheduled_days.includes(weekdayForDateKey(key)));
     const doneHabits = plannedHabits.filter((habit) => habitLogs.some((log) => log.habit_id === habit.id && log.log_date === key));
-    const isDue = key < today || doneHabits.length > 0;
+    const isDue = key <= today;
     const sessions = skillSessions.filter((session) => session.session_date === key);
     return {
       day: format(new Date(`${key}T12:00:00`), "EEE"),
