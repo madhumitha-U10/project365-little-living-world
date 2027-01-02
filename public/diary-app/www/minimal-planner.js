@@ -50,19 +50,28 @@ function modal(title,body,submitLabel='Save'){
 }
 function taskForm(id){
  const t=id?st.tasks.find(x=>String(x.id)===String(id)):null;
- modal(t?'Edit task':'Plan a task',
- '<label>What would you like to do?<input name="title" required maxlength="100" value="'+esc(t?.title||'')+'" placeholder="Give this little step a name"></label>'+
- '<label>Choose the exact day<input name="date" type="date" min="2027-01-01" max="2027-12-31" required value="'+(t?.date||selected)+'"></label>'+
- '<label>Time (optional)<input name="time" type="time" value="'+esc(t?.time||'')+'"></label>'+
- (t?'<button type="button" class="p365-delete" data-p365="deleteTask" data-id="'+t.id+'">Delete this task</button>':''),
- t?'Save changes':'Add to my plan');
+ const mk=monthKey(t?.date||selected),monthIndex=+mk.slice(5)-1,daysInMonth=new Date(2027,monthIndex+1,0).getDate();
+ const chosen=t?[+t.date.slice(8,10)]:[+selected.slice(8,10)];
+ const dayOptions=Array.from({length:daysInMonth},(_,i)=>{const n=i+1,d=mk+'-'+pad(n);return '<label class="p365-day-option"><input type="checkbox" name="days" value="'+d+'" '+(chosen.includes(n)?'checked':'')+' '+(t?'disabled':'')+'><span>'+n+'</span></label>';}).join('');
+ modal(t?'Edit plan item':'Plan this month',
+ '<label>What are you planning?<input name="title" required maxlength="100" value="'+esc(t?.title||'')+'" placeholder="e.g. Practise Python or finish assignment"></label>'+
+ '<label>Plan type<select name="kind"><option value="task" '+(t?.kind!=='skill'?'selected':'')+'>Task</option><option value="skill" '+(t?.kind==='skill'?'selected':'')+'>Skill practice</option></select></label>'+
+ '<div class="p365-day-picker"><span class="p365-form-label">Choose day(s) in '+months[monthIndex]+' 2027</span><p>Select one or more dates. Your plan will appear on every selected day.</p><div class="p365-day-grid">'+dayOptions+'</div></div>'+
+ '<div class="p365-form-row"><label>Start time (optional)<input name="time" type="time" value="'+esc(t?.time||'')+'"></label>'+
+ '<label>Time needed<select name="duration">'+[['15m','15 minutes'],['30m','30 minutes'],['45m','45 minutes'],['1h','1 hour'],['1.5h','1.5 hours'],['2h','2 hours'],['3h','3 hours'],['4h','4 hours']].map(([v,l])=>'<option value="'+v+'" '+((t?.duration||'1h')===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label></div>'+
+ (t?'<button type="button" class="p365-delete" data-p365="deleteTask" data-id="'+t.id+'">Delete this item</button>':''),
+ t?'Save changes':'Add to monthly plan');
  document.querySelector('#p365Form').onsubmit=e=>{
   e.preventDefault();e.stopPropagation();
-  const f=new FormData(e.target),d=f.get('date'),title=f.get('title').trim();
-  if(!validDate(d)){toast('Choose a date in 2027.');return;}
-  const v={id:t?.id||Date.now(),title,date:d,time:f.get('time')||'',done:!!t?.done};
-  if(t)Object.assign(t,v);else st.tasks.push(v);
-  selected=d;st.day=d;saveState();document.querySelector('#modal').close();draw();toast(t?'Task updated':'Task added to your day');
+  const f=new FormData(e.target),title=(f.get('title')||'').trim(),dates=f.getAll('days');
+  if(!title){toast('Give your plan a name first.');return;}
+  if(t){
+   t.title=title;t.kind=f.get('kind')||'task';t.time=f.get('time')||'';t.duration=f.get('duration')||'1h';
+  }else{
+   if(!dates.length){toast('Choose at least one day for this plan.');return;}
+   dates.forEach((d,i)=>{if(validDate(d)&&d.startsWith(mk))st.tasks.push({id:Date.now()+i,title,date:d,time:f.get('time')||'',duration:f.get('duration')||'1h',kind:f.get('kind')||'task',done:false});});
+  }
+  selected=t?t.date:dates[0];st.day=selected;saveState();document.querySelector('#modal').close();draw();toast(t?'Plan item updated':dates.length+' day(s) added to your monthly plan');
  };
 }
 function goalForm(){
@@ -95,21 +104,26 @@ function dailyGraph(mk){
  }).join('');
 }
 function taskRows(list){
- if(!list.length)return '<div class="p365-empty"><span>✿</span><b>No tasks here yet</b><p>Add a small step and give it a day.</p><button class="p365-soft" data-p365="addtask">＋ Plan a task</button></div>';
- return list.map(t=>'<div class="p365-task-row"><label class="p365-task-label"><input type="checkbox" data-p365="taskcheck" data-id="'+t.id+'" '+(t.done?'checked':'')+' aria-label="Mark '+esc(t.title)+' complete"><span class="'+(t.done?'done':'')+'">'+esc(t.title)+'</span></label><span class="p365-task-time">'+(t.time?esc(t.time):'')+'</span><button class="p365-edit" data-p365="edittask" data-id="'+t.id+'" aria-label="Edit '+esc(t.title)+'">Edit</button></div>').join('');
+ if(!list.length)return '<div class="p365-empty"><span>✿</span><b>No plans for this day yet</b><p>Choose the days you want your tasks and skill practice to appear.</p><button class="p365-soft" data-p365="addtask">＋ Add to monthly plan</button></div>';
+ return list.map(t=>'<div class="p365-task-row"><label class="p365-task-label"><input type="checkbox" data-p365="taskcheck" data-id="'+t.id+'" '+(t.done?'checked':'')+' aria-label="Mark '+esc(t.title)+' complete"><span class="'+(t.done?'done':'')+'">'+esc(t.title)+'</span></label><span class="p365-kind-tag '+(t.kind==='skill'?'skill':'task')+'">'+(t.kind==='skill'?'Skill':'Task')+'</span><span class="p365-task-time">'+(t.time?esc(t.time)+' · ':'')+esc(t.duration||'')+'</span><button class="p365-edit" data-p365="edittask" data-id="'+t.id+'" aria-label="Edit '+esc(t.title)+'">Edit</button></div>').join('');
 }
 function plannerView(mk){
  const all=monthTasks(mk),stats=monthStats(mk),dayTasks=st.tasks.filter(t=>t.date===selected).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
- const filtered=taskFilter==='open'?dayTasks.filter(t=>!t.done):taskFilter==='done'?dayTasks.filter(t=>t.done):dayTasks;
- const goal=st.monthGoals[mk]||'';
+ let filtered=dayTasks;
+ if(taskFilter==='open')filtered=dayTasks.filter(t=>!t.done);
+ else if(taskFilter==='done')filtered=dayTasks.filter(t=>t.done);
+ else if(taskFilter==='tasks')filtered=dayTasks.filter(t=>t.kind!=='skill');
+ else if(taskFilter==='skills')filtered=dayTasks.filter(t=>t.kind==='skill');
+ const taskCount=dayTasks.filter(t=>t.kind!=='skill').length,skillCount=dayTasks.filter(t=>t.kind==='skill').length;
  return '<section class="p365-layout"><div class="p365-card p365-main-card">'+
- '<div class="p365-card-head"><div><small class="p365-kicker">A LITTLE PLAN, ONE DAY AT A TIME</small><h1>My tasks</h1><p>Choose a date, then add the steps you want to take.</p></div><button class="p365-primary" data-p365="addtask">＋ Task</button></div>'+
+ '<div class="p365-card-head"><div><small class="p365-kicker">YOUR MONTHLY ROUTINE</small><h1>Tasks & Skills</h1><p>Build a monthly plan, then choose the exact days for each task or skill session.</p></div><button class="p365-primary" data-p365="addtask">＋ Add plan</button></div>'+
+ '<div class="p365-plan-summary"><span><b>'+all.length+'</b> scheduled sessions this month</span><span><b>'+all.filter(t=>t.kind==='skill').length+'</b> skill sessions</span></div>'+
  '<div class="p365-calendar">'+calendarMarkup(mk)+'</div>'+
- '<div class="p365-selected-head"><div><small class="p365-kicker">YOUR SELECTED DAY</small><h2>'+new Date(selected+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+'</h2></div><button class="p365-soft" data-p365="addtask">＋ Add task</button></div>'+
- '<div class="p365-filter">'+[['all','All'],['open','To do'],['done','Completed']].map(([v,l])=>'<button class="'+(taskFilter===v?'active':'')+'" data-p365="filter" data-filter="'+v+'">'+l+(v==='all'?' ('+dayTasks.length+')':v==='open'?' ('+dayTasks.filter(t=>!t.done).length+')':' ('+dayTasks.filter(t=>t.done).length+')')+'</button>').join('')+'</div>'+
+ '<div class="p365-selected-head"><div><small class="p365-kicker">YOUR SELECTED DAY</small><h2>'+new Date(selected+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+'</h2></div><button class="p365-soft" data-p365="addtask">＋ Add item</button></div>'+
+ '<div class="p365-filter">'+[['all','All ('+dayTasks.length+')'],['tasks','Tasks ('+taskCount+')'],['skills','Skills ('+skillCount+')'],['open','To do'],['done','Completed']].map(([v,l])=>'<button class="'+(taskFilter===v?'active':'')+'" data-p365="filter" data-filter="'+v+'">'+l+'</button>').join('')+'</div>'+
  taskRows(filtered)+'</div><aside class="p365-side">'+
- '<div class="p365-card"><small class="p365-kicker">YOUR MONTH IN LITTLE STEPS</small><h2>Progress</h2><div class="p365-progress-number"><b>'+stats.done+'</b><span>of '+stats.total+' tasks completed</span><strong>'+(stats.total?Math.round(stats.done/stats.total*100):0)+'%</strong></div><div class="p365-progress-track"><i style="width:'+(stats.total?stats.done/stats.total*100:0)+'%"></i></div><div class="p365-graph">'+dailyGraph(mk)+'</div><div class="p365-graph-legend"><span>Daily completion</span><span>'+months[+mk.slice(5)-1]+'</span></div></div>'+
- '<div class="p365-card p365-goal-peek"><small class="p365-kicker">MONTHLY GOAL</small><h2>'+(goal?esc(goal):'A fresh page')+'</h2><p>'+(st.monthGoalDone[mk]?'You reached this month’s goal. Well done!':goal?'Keep taking small steps towards it.':'Choose one focus for this month.')+'</p><button class="p365-soft" data-p365="tab" data-view="goal">'+(goal?'Update goal':'Set monthly goal')+'</button></div>'+
+ '<div class="p365-card"><small class="p365-kicker">YOUR MONTH IN LITTLE STEPS</small><h2>Progress</h2><div class="p365-progress-number"><b>'+stats.done+'</b><span>of '+stats.total+' sessions completed</span><strong>'+(stats.total?Math.round(stats.done/stats.total*100):0)+'%</strong></div><div class="p365-progress-track"><i style="width:'+(stats.total?stats.done/stats.total*100:0)+'%"></i></div><div class="p365-graph">'+dailyGraph(mk)+'</div><div class="p365-graph-legend"><span>Daily completion</span><span>'+months[+mk.slice(5)-1]+'</span></div></div>'+
+ '<div class="p365-card p365-kind-progress"><small class="p365-kicker">MONTHLY BREAKDOWN</small><h2>Tasks & Skills</h2><p>Tasks: '+all.filter(t=>t.kind!=='skill'&&t.done).length+' / '+all.filter(t=>t.kind!=='skill').length+' completed</p><p>Skills: '+all.filter(t=>t.kind==='skill'&&t.done).length+' / '+all.filter(t=>t.kind==='skill').length+' completed</p></div>'+
  '</aside></section>';
 }
 function yearCalendarView(){
