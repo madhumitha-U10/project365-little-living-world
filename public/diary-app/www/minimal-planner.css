@@ -65,3 +65,82 @@ body{--p365-wine:#71394d;--p365-rose:#b77d8b;--p365-paper:#fffaf4;--p365-ink:#4d
  .p365-plan-summary{gap:6px}
  .p365-plan-summary span{padding:7px 8px}
 }
+
+/* Weekday-only tasks, timed skills, memory calendar and turning yearbook */
+.p365-weekday-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:10px}
+.p365-weekday-option{display:block!important;margin:0!important;cursor:pointer}
+.p365-weekday-option input{position:absolute;opacity:0;pointer-events:none}
+.p365-weekday-option span{display:grid;place-items:center;min-height:42px;border:1px solid #eadbd5;border-radius:11px;background:#fffdf9;color:#765963;font-size:12px;font-weight:700}
+.p365-weekday-option input:checked+span{background:#71394d;border-color:#71394d;color:white;box-shadow:0 4px 10px rgba(113,57,77,.14)}
+.p365-weekday-option input:focus-visible+span{outline:3px solid #d8a8ae;outline-offset:2px}
+.p365-skill-timing{margin-top:12px;padding:13px;border:1px solid #e7e8ef;border-radius:13px;background:#f9f9fc}
+.p365-skill-timing[hidden]{display:none}
+.p365-timeline-item.is-task .p365-timeline-time b{color:#9b6b5e}
+.p365-timeline-item.is-task:before{border-color:#bd8d7b}
+.p365-calendar-world{max-width:1100px;margin:20px auto 50px}
+.p365-calendar-intro{padding:25px 26px;border:1px solid #eddfd9;border-radius:20px;background:linear-gradient(135deg,#fffaf4,#f8e9e9);margin-bottom:18px}
+.p365-calendar-intro h1,.p365-yearbook-heading h1{font:500 31px Georgia,serif;color:#714458;margin:8px 0}
+.p365-calendar-intro p,.p365-yearbook-heading p{color:#967f80;font-size:13px;max-width:620px;line-height:1.6}
+.p365-calendar-key{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;color:#8c6d77;font-size:11px}
+.p365-memory-month{background:#fffdf9;box-shadow:0 5px 18px rgba(105,68,77,.04)}
+.p365-mini-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.p365-mini-grid button i{font-style:normal;font-size:13px;line-height:1.1}
+.p365-mini-grid button.has-memory{background:#fbf0ee;border-color:#e6c9c9}
+.p365-mini-grid button.sel{outline:2px solid #a96d80;outline-offset:1px}
+.p365-calendar-legend{margin:18px 2px;color:#9a8586;font-size:11px}
+.p365-yearbook-scene{max-width:1050px;margin:20px auto 55px}
+.p365-yearbook-heading{text-align:center;margin:10px auto 24px;padding:0 15px}
+.p365-yearbook-heading h1{font-size:34px}
+.p365-book-stage{perspective:1600px;padding:12px 8px 18px}
+.p365-book-object{position:relative;display:grid;grid-template-columns:1fr 1fr;max-width:850px;min-height:430px;margin:auto;padding:14px;border-radius:15px 19px 19px 15px;background:linear-gradient(100deg,#603247 0 2%,#7a4358 2.5%,#8d596a 3.5%,#fff8ed 4.5%,#fff8ed 97%,#ead9cb 98%);box-shadow:0 22px 45px rgba(81,47,59,.2),0 4px 10px rgba(81,47,59,.12);transform-style:preserve-3d}
+.p365-book-spine{position:absolute;left:50%;top:12px;bottom:12px;width:18px;transform:translateX(-50%);z-index:3;background:linear-gradient(90deg,#d7b7a7,#8b5969 40%,#6f3b50 55%,#d6b5a5);border-radius:5px;box-shadow:2px 0 5px #b99b91,-2px 0 5px #fff}
+.p365-book-left,.p365-book-right{position:relative;min-width:0;min-height:400px;padding:28px 25px;background:#fffaf0}
+.p365-book-left{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:8px 0 0 8px;background:radial-gradient(ellipse at 50% 35%,#fff4e7,#f2dfd7 78%,#e8d1c8);border-right:1px solid #d6b9a8;box-shadow:inset -12px 0 18px rgba(110,68,75,.08)}
+.p365-book-left-art{font-size:40px;color:#a76d7c;margin-bottom:18px}
+.p365-book-left>small{font-size:9px;letter-spacing:2px;color:#956a70}
+.p365-book-left h2{font:500 33px/1.18 Georgia,serif;color:#754258;margin:20px 0 12px}
+.p365-book-left p{font:italic 13px Georgia,serif;color:#987a7a;max-width:220px;line-height:1.5}
+.p365-book-left>span{color:#a87581;margin:16px}
+.p365-book-left .p365-volume{margin-top:20px;font-size:8px}
+.p365-book-right{border-radius:0 8px 8px 0;background:repeating-linear-gradient(0deg,#fffdf7 0,#fffdf7 31px,#f4e8df 32px);box-shadow:inset 12px 0 20px rgba(110,68,75,.08);padding:28px 32px}
+.p365-open-page{min-height:355px;transform-origin:left center;backface-visibility:hidden}
+.p365-open-page.page-turn-in{animation:p365PageTurn .75s cubic-bezier(.2,.72,.25,1) both}
+@keyframes p365PageTurn{0%{transform:rotateY(-78deg);opacity:.35}55%{transform:rotateY(12deg);opacity:1}100%{transform:rotateY(0);opacity:1}}
+.p365-page-overline{font-size:8px;letter-spacing:1.8px;color:#a17f7e}
+.p365-open-page h2{font:500 29px Georgia,serif;color:#75465b;margin:20px 0}
+.p365-open-page .p365-script{font:italic 17px Georgia,serif;color:#99727c;line-height:1.55}
+.p365-open-page h3{font:500 16px Georgia,serif;color:#795064;margin:20px 0 8px}
+.p365-open-page ul{padding-left:20px;color:#79656a;font-size:12px;line-height:1.9}
+.p365-open-page .p365-page-stats{display:flex;gap:12px;margin:20px 0}
+.p365-open-page .p365-page-stats>div{display:flex;flex-direction:column;gap:4px;padding:10px 14px;border:1px solid #eeded7;border-radius:10px;background:#fffaf4}
+.p365-open-page .p365-page-stats b{font:500 19px Georgia,serif;color:#7a4b5d}
+.p365-open-page .p365-page-stats small{font-size:9px;color:#a18b8a}
+.p365-open-page .p365-reveal-date{display:block;margin-top:24px;color:#aa9290;font-size:9px}
+.p365-open-page.waiting{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.p365-open-page.waiting p{max-width:300px;color:#9a8585;font-size:12px;line-height:1.6}
+.p365-book-controls{display:flex;justify-content:center;align-items:center;gap:20px;margin:10px auto 25px;color:#896a76;font-size:11px}
+.p365-book-controls button{border:1px solid #eadbd5;background:#fffaf5;color:#75485b;border-radius:20px;padding:9px 15px;font-size:11px}
+.p365-book-controls button:disabled{opacity:.35}
+.p365-book-index{max-width:850px;margin:auto;padding:16px;border:1px solid #ecdfd9;border-radius:15px;background:#fffdf9}
+.p365-book-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.p365-book-tab{border:1px solid #eadbd5;border-radius:20px;background:#fffaf5;color:#805e6b;padding:8px 11px;font-size:10px}
+.p365-book-tab.active{background:#71394d;border-color:#71394d;color:white}
+.p365-book-tab.locked{opacity:.38}
+@media(max-width:680px){
+ .p365-calendar-intro{padding:19px}
+ .p365-calendar-intro h1,.p365-yearbook-heading h1{font-size:26px}
+ .p365-book-object{min-height:340px;padding:8px}
+ .p365-book-left,.p365-book-right{min-height:325px;padding:20px 14px}
+ .p365-book-left h2{font-size:22px}
+ .p365-book-left p{font-size:10px}
+ .p365-book-left-art{font-size:30px}
+ .p365-book-spine{width:12px}
+ .p365-book-right{padding:20px 17px}
+ .p365-open-page h2{font-size:23px;margin:14px 0}
+ .p365-open-page .p365-script{font-size:14px}
+ .p365-open-page ul{font-size:10px}
+ .p365-book-controls{gap:8px}
+ .p365-book-controls button{padding:8px 10px;font-size:9px}
+ .p365-book-controls span{font-size:9px}
+ .p365-weekday-option span{min-height:39px;font-size:10px}
+}
