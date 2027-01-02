@@ -11,3 +11,57 @@ body{--p365-wine:#71394d;--p365-rose:#b77d8b;--p365-paper:#fffaf4;--p365-ink:#4d
 .p365-kind-progress{background:linear-gradient(145deg,#fffaf4,#f7eff2)}.p365-kind-progress p{margin:8px 0}
 .p365-day-picker{margin:15px 0}.p365-form-label{display:block;color:#795d64;font-size:12px;font-weight:700}.p365-day-picker>p{font-size:11px;color:#9b8583;margin:5px 0 10px}.p365-day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-height:210px;overflow:auto;padding:2px}.p365-day-option{margin:0!important;display:block!important}.p365-day-option input{position:absolute;opacity:0;pointer-events:none}.p365-day-option span{display:grid;place-items:center;min-height:34px;border:1px solid #eadbd5;border-radius:8px;background:#fffdf9;color:#755963;font-size:11px}.p365-day-option input:checked+span{background:#71394d;border-color:#71394d;color:#fff;font-weight:750}.p365-day-option input:focus-visible+span{outline:3px solid #d8a8ae;outline-offset:2px}.p365-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.p365 #p365Form select{padding:11px;border:1px solid #e8d9d4;border-radius:10px;background:#fffdf9;color:#49333a;width:100%;font:inherit;font-size:14px}
 @media(max-width:650px){.p365-form-row{grid-template-columns:1fr}.p365-task-row{flex-wrap:wrap}.p365-task-time{margin-left:auto}.p365-plan-summary{gap:6px}}
+
+/* Monthly task + skill workspace refresh */
+.p365-progress-card{padding:16px 17px;background:linear-gradient(145deg,#fffdf9,#fbf2ee);border:1px solid #eddfd9}
+.p365-progress-card.skill-card{background:linear-gradient(145deg,#fffdfb,#f2f3f8);border-color:#e3e4ec}
+.p365-progress-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.p365-progress-card-head h2{margin:5px 0 0;font:500 21px Georgia,serif;color:#704456}
+.p365-progress-percent{display:grid;place-items:center;min-width:44px;height:44px;border-radius:50%;background:#f1e1e2;color:#75465a;font-weight:800;font-size:13px}
+.skill-card .p365-progress-percent{background:#e8eaf2;color:#66738e}
+.p365-progress-card .p365-progress-number{margin:12px 0 7px}
+.p365-progress-card .p365-progress-number b{font-size:29px}
+.p365-progress-card .p365-graph{height:65px;margin:14px 0 6px}
+.p365-progress-card.skill-card .p365-graph i{background:#c8cddd}
+.p365-progress-card.skill-card .p365-graph i.complete{background:#7886a5}
+.p365-day-subtitle{margin:2px 0 0;color:#a08a89;font-size:11px}
+.p365-timeline{position:relative;margin:13px 0 2px;padding-left:4px}
+.p365-timeline:before{content:"";position:absolute;left:91px;top:12px;bottom:14px;width:1px;background:#eadbd6}
+.p365-timeline-item{position:relative;display:grid;grid-template-columns:82px minmax(0,1fr);gap:20px;padding:10px 0}
+.p365-timeline-item:before{content:"";position:absolute;left:84px;top:19px;width:12px;height:12px;border:2px solid #b77d8b;border-radius:50%;background:#fffaf4;z-index:1}
+.p365-timeline-item.is-skill:before{border-color:#8793ad}
+.p365-timeline-time{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-top:3px;text-align:right}
+.p365-timeline-time b{font-size:10px;color:#765263;font-weight:750;white-space:nowrap}
+.p365-timeline-time small{font-size:9px;color:#a28b8a}
+.p365-timeline-content{min-width:0;border:1px solid #eee2dc;border-radius:12px;background:#fffdfa;padding:10px 12px;box-shadow:0 3px 10px rgba(105,68,77,.035)}
+.p365-timeline-item.is-skill .p365-timeline-content{background:#fcfcff;border-color:#e6e7ef}
+.p365-timeline-title{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.p365-timeline-title .p365-task-label{font-size:12px}
+.p365-timeline-meta{display:flex;justify-content:space-between;align-items:center;margin:5px 0 0 28px;color:#a18b8b;font-size:10px}
+.p365-timeline-meta .p365-edit{padding:3px 5px}
+.p365-plan-summary span{font-size:10px}
+.p365-plan-summary b{font-size:13px}
+@media(max-width:760px){
+ .p365-layout{grid-template-columns:minmax(0,1fr)}
+ .p365-side{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ .p365-progress-card{padding:13px}
+ .p365-progress-card-head h2{font-size:18px}
+ .p365-progress-card .p365-graph{gap:2px;height:55px}
+}
+@media(max-width:520px){
+ .p365-side{grid-template-columns:minmax(0,1fr)}
+ .p365-card-head{align-items:flex-start}
+ .p365-card-head>.p365-primary{white-space:nowrap;padding:9px 11px;font-size:11px}
+ .p365-selected-head{align-items:flex-end}
+ .p365-selected-head h2{font-size:18px}
+ .p365-timeline{padding-left:0}
+ .p365-timeline:before{left:70px}
+ .p365-timeline-item{grid-template-columns:61px minmax(0,1fr);gap:16px}
+ .p365-timeline-item:before{left:63px}
+ .p365-timeline-time b{font-size:9px}
+ .p365-timeline-content{padding:9px}
+ .p365-timeline-title{align-items:flex-start}
+ .p365-kind-tag{font-size:8px;padding:4px 6px}
+ .p365-plan-summary{gap:6px}
+ .p365-plan-summary span{padding:7px 8px}
+}
