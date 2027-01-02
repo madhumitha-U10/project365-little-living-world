@@ -45,7 +45,7 @@ function monthChange(delta){
 function dateString(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function modal(title,body,submitLabel='Save'){
  const el=document.querySelector('#modal');
- el.innerHTML='<div class="p365-modal-head"><div><small>PROJECT 365</small><h2>'+title+'</h2></div><button type="button" data-p365="close" aria-label="Close">×</button></div><form id="p365Form">'+body+'<div class="p365-modal-actions"><button type="button" class="p365-soft" data-p365="close">Cancel</button><button class="p365-primary" type="submit">'+submitLabel+'</button></div></form>';
+ el.innerHTML='<div class="p365-modal-head"><div><small>PROJECT 365</small><h2 id="dialogTitle">'+title+'</h2></div><button type="button" data-p365="close" aria-label="Close">×</button></div><form id="p365Form">'+body+'<div class="p365-modal-actions"><button type="button" class="p365-soft" data-p365="close">Cancel</button><button class="p365-primary" type="submit">'+submitLabel+'</button></div></form>';
  if(!el.open)el.showModal();
 }
 function taskForm(id){
