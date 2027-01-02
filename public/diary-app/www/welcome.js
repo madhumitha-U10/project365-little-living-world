@@ -22,7 +22,7 @@ function activatePlanner(){
   if(!st)return;
   applyCover(st);coverExplicit=false;
   // This is a diary selection, not a calendar date change.
-  initDiary();render();window.scrollTo(0,0);
+  initDiary();render();if(typeof startProjectReminders==='function')startProjectReminders();window.scrollTo(0,0);
 }
 async function startWelcome(){
   try {
