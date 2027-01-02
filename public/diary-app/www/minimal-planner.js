@@ -6,7 +6,7 @@ const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const today2027='2027-01-02';
 let view='planner', selected=today2027, taskFilter='all';
 const monthKey=d=>d.slice(0,7);
-const validDate=d=>/^2027-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d||'')&&!Number.isNaN(new Date(d+'T12:00:00').getTime());
+const validDate=d=>{if(!/^2027-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/.test(d||''))return false;const x=new Date(d+'T12:00:00');return !Number.isNaN(x.getTime())&&dateString(x)===d;};
 function ready(){
  st.tasks=Array.isArray(st.tasks)?st.tasks:[];
  st.monthGoals=st.monthGoals||{};
@@ -24,7 +24,7 @@ function doneTasks(){return st.tasks.filter(t=>t.done&&validDate(t.date));}
 function completedGoals(){return Object.values(st.monthGoalDone).filter(Boolean).length;}
 function monthStats(mk){const a=monthTasks(mk);return {total:a.length,done:a.filter(t=>t.done).length};}
 function revealPastMonths(){
- const current=monthKey(new Date().getFullYear()===2027?dateNow():today2027);
+ const now=new Date(),current=now.getFullYear()>2027?'2028-01':now.getFullYear()<2027?'2027-01':dateNow().slice(0,7);
  for(let i=0;i<12;i++){
   const mk='2027-'+pad(i+1);
   if(mk>=current||st.yearbookPages[mk])continue;
@@ -35,7 +35,10 @@ function revealPastMonths(){
 function dateNow(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function toast(s){const el=document.querySelector('#toast');if(el){el.textContent=s;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.textContent='',2400);}}
 function monthChange(delta){
- const d=new Date(selected+'T12:00:00');d.setMonth(d.getMonth()+delta);
+ const current=new Date(selected+'T12:00:00'),targetMonth=current.getMonth()+delta;
+ if(targetMonth<0||targetMonth>11){toast('Project 365 is set up for 2027.');return;}
+ const day=Math.min(current.getDate(),new Date(2027,targetMonth+1,0).getDate());
+ const d=new Date(2027,targetMonth,day);
  if(d.getFullYear()!==2027){toast('Project 365 is set up for 2027.');return;}
  selected=dateString(d);st.day=selected;saveState();draw();
 }
@@ -127,7 +130,7 @@ function goalView(mk){
  '<div class="p365-goal-footer"><span>'+stats.done+' / '+stats.total+' tasks completed this month</span><span>Every little step counts.</span></div></div></section>';
 }
 function yearbookView(mk){
- const current=monthKey(new Date().getFullYear()===2027?dateNow():today2027);
+ const now=new Date(),current=now.getFullYear()>2027?'2028-01':now.getFullYear()<2027?'2027-01':dateNow().slice(0,7);
  const chapters=months.map((name,i)=>{
   const key='2027-'+pad(i+1),p=st.yearbookPages[key],available=key<current||!!p;
   return '<button class="p365-chapter '+(available?'open':'locked')+'" '+(!available?'disabled':'')+' data-p365="chapter" data-month="'+key+'"><span class="p365-chapter-mark">'+(available?'✿':'✧')+'</span><b>'+name+'</b><small>'+(available?'Open memory page':'Reveals after month-end')+'</small></button>';
