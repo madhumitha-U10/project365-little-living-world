@@ -144,3 +144,136 @@ body{--p365-wine:#71394d;--p365-rose:#b77d8b;--p365-paper:#fffaf4;--p365-ink:#4d
  .p365-book-controls span{font-size:9px}
  .p365-weekday-option span{min-height:39px;font-size:10px}
 }
+
+
+/* Responsive refinement: laptop, tablet and phone */
+.p365{width:min(100%,1320px);max-width:1320px;margin:clamp(12px,2vw,24px) auto 56px;padding-inline:clamp(12px,2.2vw,30px);box-sizing:border-box}
+.p365 *{box-sizing:border-box}
+.p365-layout{grid-template-columns:minmax(0,1.65fr) minmax(270px,.8fr);gap:clamp(14px,1.7vw,24px)}
+.p365-main-card,.p365-side,.p365-card,.p365-yearbook-scene,.p365-calendar-world{min-width:0}
+.p365-card{padding:clamp(16px,1.8vw,25px)}
+.p365-nav{padding:4px 2px 14px;overscroll-behavior-x:contain}
+.p365-nav button,.p365-primary,.p365-soft,.p365-filter button,.p365-book-controls button,.p365-book-tab,.p365-mini-grid button,.p365-date{min-height:40px}
+.p365-card-head{flex-wrap:wrap}
+.p365-card-head>div{min-width:0;flex:1 1 260px}
+.p365-card-head h1{font-size:clamp(25px,2.5vw,34px);overflow-wrap:anywhere}
+.p365-card p,.p365-calendar-intro p,.p365-yearbook-heading p{max-width:70ch}
+.p365-task-row,.p365-timeline-content,.p365-timeline-title,.p365-timeline-meta{min-width:0}
+.p365-task-label span,.p365-timeline-title .p365-task-label{min-width:0;overflow-wrap:anywhere}
+.p365-year-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(9px,1.2vw,16px)}
+.p365-mini-month{min-width:0}
+.p365-mini-grid button{min-width:0;min-height:30px}
+.p365-book-wrap{grid-template-columns:minmax(230px,.72fr) minmax(0,1.28fr);gap:clamp(14px,2vw,24px)}
+.p365-book-object{width:100%;min-width:0}
+.p365-book-left,.p365-book-right{min-width:0}
+.p365-open-page{overflow-wrap:anywhere}
+.p365-book-controls{flex-wrap:wrap}
+.p365-book-index{min-width:0}
+.p365-book-tabs{row-gap:8px}
+.p365-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.p365-reward{min-width:0}
+#modal{box-sizing:border-box;width:min( min(94vw, 520px), 520px);max-width:calc(100vw - 24px);max-height:min(88dvh,760px);padding:clamp(16px,3vw,24px);overscroll-behavior:contain}
+#modal form{min-width:0}
+#modal input,#modal select,#modal textarea{max-width:100%;box-sizing:border-box}
+@media(min-width:1200px){
+ .p365-layout{grid-template-columns:minmax(0,1.7fr) minmax(290px,.78fr)}
+ .p365-card h1{font-size:34px}
+ .p365-yearbook-scene,.p365-calendar-world{margin-top:28px}
+}
+@media(max-width:1020px){
+ .p365-layout{grid-template-columns:minmax(0,1fr)}
+ .p365-side{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .p365-year-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .p365-book-wrap{grid-template-columns:minmax(210px,.65fr) minmax(0,1.35fr)}
+}
+@media(max-width:760px){
+ .p365{padding-inline:12px;margin-top:10px}
+ .p365-side{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .p365-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .p365-book-wrap{grid-template-columns:minmax(0,1fr)}
+ .p365-cover{min-height:260px}
+ .p365-book{padding:16px}
+ .p365-card-head{align-items:flex-start}
+ .p365-card-head>.p365-primary{flex:0 0 auto}
+ .p365-selected-head{flex-wrap:wrap;align-items:flex-start}
+ .p365-filter{overflow-x:auto;flex-wrap:nowrap;padding:2px 1px 8px;scrollbar-width:thin}
+ .p365-filter button{flex:0 0 auto}
+ .p365-calendar{gap:4px}
+ .p365-date{min-height:42px}
+ .p365-weekday-grid{gap:5px}
+ .p365-weekday-option span{min-height:42px}
+ .p365-book-object{grid-template-columns:minmax(0,1fr);padding:8px;min-height:0;background:linear-gradient(110deg,#603247 0 2%,#8d596a 3%,#fff8ed 5% 96%,#ead9cb 98%)}
+ .p365-book-spine{display:none}
+ .p365-book-left{min-height:190px;padding:18px;border-radius:8px 8px 0 0;border-right:0;border-bottom:1px solid #d6b9a8}
+ .p365-book-left-art{font-size:27px;margin-bottom:7px}
+ .p365-book-left h2{font-size:25px;margin:8px 0}
+ .p365-book-left p{font-size:11px;margin:4px 0}
+ .p365-book-left>span{margin:5px}
+ .p365-book-left .p365-volume{margin-top:5px}
+ .p365-book-right{min-height:310px;padding:20px 18px;border-radius:0 0 8px 8px}
+ .p365-open-page{min-height:270px}
+ .p365-book-controls{gap:8px}
+ .p365-book-controls button{min-height:42px}
+ .p365-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .p365-task-row{align-items:flex-start}
+}
+@media(max-width:520px){
+ .p365{padding-inline:9px}
+ .p365-nav{gap:6px}
+ .p365-nav button{min-height:42px;padding:9px 13px}
+ .p365-card{padding:14px;border-radius:16px}
+ .p365-card-head{gap:10px}
+ .p365-card-head h1{font-size:26px}
+ .p365-card-head>.p365-primary{min-height:42px;padding:9px 11px}
+ .p365-side{grid-template-columns:minmax(0,1fr)}
+ .p365-year-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .p365-mini-month{padding:12px}
+ .p365-mini-grid{gap:4px}
+ .p365-mini-grid button{min-height:36px;font-size:11px}
+ .p365-calendar{gap:3px}
+ .p365-date{min-height:39px;border-radius:8px;font-size:12px}
+ .p365-date small{font-size:8px}
+ .p365-day-grid,.p365-weekday-grid{gap:4px}
+ .p365-day-option span,.p365-weekday-option span{min-height:39px;font-size:10px}
+ .p365-form-row{grid-template-columns:minmax(0,1fr)}
+ .p365-timeline{padding-left:0}
+ .p365-timeline-item{grid-template-columns:56px minmax(0,1fr);gap:13px}
+ .p365-timeline:before{left:64px}
+ .p365-timeline-item:before{left:57px}
+ .p365-timeline-time b{white-space:normal;overflow-wrap:anywhere}
+ .p365-timeline-meta{margin-left:0;gap:6px;flex-wrap:wrap}
+ .p365-timeline-title{flex-wrap:wrap}
+ .p365-timeline-title .p365-task-label{flex:1 1 100%}
+ .p365-kind-tag{flex:0 0 auto}
+ .p365-plan-summary span{flex:1 1 auto}
+ .p365-calendar-intro{padding:16px}
+ .p365-calendar-key{gap:8px}
+ .p365-book-controls{justify-content:space-between}
+ .p365-book-controls button{padding:8px 10px;font-size:10px}
+ .p365-book-controls span{order:-1;flex:1 1 100%;text-align:center}
+ .p365-book-tab{padding:9px 12px}
+ .p365-reward-grid{grid-template-columns:minmax(0,1fr)}
+ .p365-reward{grid-template-columns:35px minmax(0,1fr) auto}
+ .p365-goal-paper{min-height:0;padding:30px 18px}
+ .p365-goal-paper blockquote{font-size:19px;margin:25px 0}
+ .p365-world-count{flex-wrap:wrap}
+ .p365-house-body{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .p365-room-art{height:112px}
+ .p365-modal-actions{flex-wrap:wrap}
+ .p365-modal-actions>*{min-height:42px}
+}
+@media(max-width:360px){
+ .p365-top b{font-size:11px}
+ .p365-top strong{font-size:13px}
+ .p365-top span{font-size:9px}
+ .p365-weekday-option span,.p365-day-option span{font-size:9px}
+ .p365-book-left h2{font-size:22px}
+ .p365-open-page h2{font-size:21px}
+ .p365-page-stats{grid-template-columns:1fr 1fr}
+}
+@media(hover:none){
+ .p365 button{touch-action:manipulation}
+}
+@media(prefers-reduced-motion:reduce){
+ .p365 *,#modal{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
