@@ -12,6 +12,7 @@ function ready(){
  st.monthGoals=st.monthGoals||{};
  st.monthGoalDone=st.monthGoalDone||{};
  st.yearbookPages=st.yearbookPages||{};
+ st.calendarNotes=st.calendarNotes||{};
  selected=validDate(st.day)?st.day:(validDate(selected)?selected:today2027);
 }
 function saveState(){
@@ -50,28 +51,35 @@ function modal(title,body,submitLabel='Save'){
 }
 function taskForm(id){
  const t=id?st.tasks.find(x=>String(x.id)===String(id)):null;
- const mk=monthKey(t?.date||selected),monthIndex=+mk.slice(5)-1,daysInMonth=new Date(2027,monthIndex+1,0).getDate();
- const chosen=t?[+t.date.slice(8,10)]:[+selected.slice(8,10)];
- const dayOptions=Array.from({length:daysInMonth},(_,i)=>{const n=i+1,d=mk+'-'+pad(n);return '<label class="p365-day-option"><input type="checkbox" name="days" value="'+d+'" '+(chosen.includes(n)?'checked':'')+' '+(t?'disabled':'')+'><span>'+n+'</span></label>';}).join('');
- modal(t?'Edit plan item':'Plan this month',
+ const mk=monthKey(t?.date||selected),monthIndex=+mk.slice(5,7)-1;
+ const series=t?.seriesId?st.tasks.filter(x=>x.seriesId===t.seriesId):t?[t]:[];
+ const chosen=new Set(series.length?series.map(x=>new Date(x.date+'T12:00:00').getDay()):[new Date(selected+'T12:00:00').getDay()]);
+ const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ const dayOptions=dayNames.map((d,i)=>'<label class="p365-weekday-option"><input type="checkbox" name="days" value="'+i+'" '+(chosen.has(i)?'checked':'')+'><span>'+d+'</span></label>').join('');
+ modal(t?'Edit monthly plan':'Add to monthly plan',
  '<label>What are you planning?<input name="title" required maxlength="100" value="'+esc(t?.title||'')+'" placeholder="e.g. Practise Python or finish assignment"></label>'+
- '<label>Plan type<select name="kind"><option value="task" '+(t?.kind!=='skill'?'selected':'')+'>Task</option><option value="skill" '+(t?.kind==='skill'?'selected':'')+'>Skill practice</option></select></label>'+
- '<div class="p365-day-picker"><span class="p365-form-label">Choose day(s) in '+months[monthIndex]+' 2027</span><p>Select one or more dates. Your plan will appear on every selected day.</p><div class="p365-day-grid">'+dayOptions+'</div></div>'+
- '<div class="p365-form-row"><label>Start time (optional)<input name="time" type="time" value="'+esc(t?.time||'')+'"></label>'+
- '<label>Time needed<select name="duration">'+[['15m','15 minutes'],['30m','30 minutes'],['45m','45 minutes'],['1h','1 hour'],['1.5h','1.5 hours'],['2h','2 hours'],['3h','3 hours'],['4h','4 hours']].map(([v,l])=>'<option value="'+v+'" '+((t?.duration||'1h')===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label></div>'+
- (t?'<button type="button" class="p365-delete" data-p365="deleteTask" data-id="'+t.id+'">Delete this item</button>':''),
- t?'Save changes':'Add to monthly plan');
- document.querySelector('#p365Form').onsubmit=e=>{
+ '<label>Plan type<select name="kind" id="p365PlanKind"><option value="task" '+(t?.kind!=='skill'?'selected':'')+'>Task</option><option value="skill" '+(t?.kind==='skill'?'selected':'')+'>Skill practice</option></select></label>'+
+ '<div class="p365-day-picker"><span class="p365-form-label">Repeat on these weekdays in '+months[monthIndex]+'</span><p>Choose the days of the week. This plan will appear on every matching day this month.</p><div class="p365-weekday-grid">'+dayOptions+'</div></div>'+
+ '<div id="p365SkillTiming" class="p365-skill-timing" '+(t?.kind==='skill'?'':'hidden')+'><div class="p365-form-row"><label>Start time<input name="time" type="time" value="'+esc(t?.time||'')+'"></label>'+
+ '<label>Time needed<select name="duration">'+[['15m','15 minutes'],['30m','30 minutes'],['45m','45 minutes'],['1h','1 hour'],['1.5h','1.5 hours'],['2h','2 hours'],['3h','3 hours'],['4h','4 hours']].map(([v,l])=>'<option value="'+v+'" '+((t?.duration||'1h')===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label></div></div>'+
+ (t?'<button type="button" class="p365-delete" data-p365="deleteTask" data-id="'+t.id+'">Delete this plan</button>':''),
+ t?'Save changes':'Add monthly plan');
+ const form=document.querySelector('#p365Form'),kind=form.querySelector('[name="kind"]'),timing=form.querySelector('#p365SkillTiming');
+ const toggleTiming=()=>{timing.hidden=kind.value!=='skill';};
+ kind.addEventListener('change',toggleTiming);
+ form.onsubmit=e=>{
   e.preventDefault();e.stopPropagation();
-  const f=new FormData(e.target),title=(f.get('title')||'').trim(),dates=f.getAll('days');
+  const data=new FormData(e.target),title=(data.get('title')||'').trim(),days=data.getAll('days').map(Number),kindValue=data.get('kind')||'task';
   if(!title){toast('Give your plan a name first.');return;}
-  if(t){
-   t.title=title;t.kind=f.get('kind')||'task';t.time=f.get('time')||'';t.duration=f.get('duration')||'1h';
-  }else{
-   if(!dates.length){toast('Choose at least one day for this plan.');return;}
-   dates.forEach((d,i)=>{if(validDate(d)&&d.startsWith(mk))st.tasks.push({id:Date.now()+i,title,date:d,time:f.get('time')||'',duration:f.get('duration')||'1h',kind:f.get('kind')||'task',done:false});});
-  }
-  selected=t?t.date:dates[0];st.day=selected;saveState();document.querySelector('#modal').close();draw();toast(t?'Plan item updated':dates.length+' day(s) added to your monthly plan');
+  if(!days.length){toast('Choose at least one weekday.');return;}
+  const start=new Date(2027,+mk.slice(5)-1,1),end=new Date(2027,+mk.slice(5),0),dates=[];
+  for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1))if(days.includes(d.getDay()))dates.push(dateString(new Date(d)));
+  const oldSeries=t?.seriesId?st.tasks.filter(x=>x.seriesId===t.seriesId):t?[t]:[];
+  const completed=new Map(oldSeries.map(x=>[x.date,!!x.done]));
+  const seriesId=t?.seriesId||('s'+Date.now());
+  if(t)st.tasks=st.tasks.filter(x=>!oldSeries.includes(x));
+  dates.forEach((date,i)=>st.tasks.push({id:Date.now()+i,title,date,seriesId,kind:kindValue,time:kindValue==='skill'?(data.get('time')||''):'',duration:kindValue==='skill'?(data.get('duration')||'1h'):'',done:completed.get(date)||false}));
+  selected=dates[0]||selected;st.day=selected;saveState();document.querySelector('#modal').close();draw();toast(t?'Monthly plan updated':dates.length+' weekday sessions added');
  };
 }
 function goalForm(){
@@ -136,14 +144,29 @@ function plannerView(mk){
  progressCard(mk,'skill','Skill progress','LEARNING & PRACTICE')+
  '</aside></section>';
 }
+function calendarNoteForm(date){
+ const saved=st.calendarNotes[date]||{},label=new Date(date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+ const emojis=['🌸','🌷','✨','⭐','🎀','💗','☁️','🌈','🦋','🍓','🌻','📚','☕','🎨','🎧','🎉','🎂','✈️','🏡','💡','📝','❤️','🌙','☀️','🍀','🧸','🐱','🌿'];
+ modal(label,
+ '<p class="p365-modal-note">Give this date a tiny symbol and write your own note. Calendar entries stay separate from tasks and skills.</p>'+
+ '<label>Choose one emoji<select name="emoji">'+[''].concat(emojis).map(x=>'<option value="'+x+'" '+((saved.emoji||'')===x?'selected':'')+'>'+(x||'No emoji')+'</option>').join('')+'</select></label>'+
+ '<label>Your note<textarea name="note" rows="4" maxlength="500" placeholder="A memory, event, idea or something to remember…">'+esc(saved.note||'')+'</textarea></label>'+
+ (saved.note||saved.emoji?'<button type="button" class="p365-delete" data-p365="clearCalendarNote" data-date="'+date+'">Clear this date</button>':''),
+ 'Save calendar note');
+ document.querySelector('#p365Form').onsubmit=e=>{
+  e.preventDefault();e.stopPropagation();const data=new FormData(e.target),emoji=data.get('emoji')||'',note=(data.get('note')||'').trim();
+  if(!emoji&&!note)delete st.calendarNotes[date];else st.calendarNotes[date]={emoji,note};
+  saveState();document.querySelector('#modal').close();draw();toast('Calendar note saved');
+ };
+}
 function yearCalendarView(){
- return '<section class="p365-card p365-year-calendar"><div class="p365-card-head"><div><small class="p365-kicker">TWELVE MONTHS, ONE YEAR</small><h1>Your 2027 calendar</h1><p>Tap any date to plan a task for that day.</p></div></div><div class="p365-year-grid">'+months.map((name,i)=>{
-  const mk='2027-'+pad(i+1),s=monthStats(mk),first=new Date(2027,i,1).getDay(),count=new Date(2027,i+1,0).getDate();
-  return '<article class="p365-mini-month"><div class="p365-mini-head"><h3>'+name+'</h3><small>'+s.done+'/'+s.total+' done</small></div><div class="p365-mini-grid">'+weekdays.map(d=>'<small>'+d[0]+'</small>').join('')+'<span></span>'.repeat(first)+Array.from({length:count},(_,j)=>{
-   const d=mk+'-'+pad(j+1),n=st.tasks.filter(t=>t.date===d).length;
-   return '<button class="'+(d===selected?'sel':'')+'" data-p365="day" data-date="'+d+'" aria-label="Select '+d+'">'+(j+1)+(n?'<i></i>':'')+'</button>';
+ return '<section class="p365-calendar-world"><header class="p365-calendar-intro"><small class="p365-kicker">YOUR YEAR, YOUR LITTLE MOMENTS</small><h1>The memory calendar</h1><p>Tap any date to add an emoji and a note. No task schedules appear here.</p><div class="p365-calendar-key"><span>🌸 A day with a note</span><span>✎ Your words stay inside the date</span></div></header><div class="p365-year-grid">'+months.map((name,i)=>{
+  const mk='2027-'+pad(i+1),first=new Date(2027,i,1).getDay(),count=new Date(2027,i+1,0).getDate();
+  return '<article class="p365-mini-month p365-memory-month"><div class="p365-mini-head"><h3>'+name+'</h3><small>'+Object.keys(st.calendarNotes).filter(d=>d.startsWith(mk)).length+' memories</small></div><div class="p365-mini-grid">'+weekdays.map(d=>'<small>'+d[0]+'</small>').join('')+'<span></span>'.repeat(first)+Array.from({length:count},(_,j)=>{
+   const d=mk+'-'+pad(j+1),note=st.calendarNotes[d]||{};
+   return '<button class="'+(d===selected?'sel':'')+' '+(note.emoji||note.note?'has-memory':'')+'" data-p365="calendarDate" data-date="'+d+'" aria-label="'+d+(note.note?', '+esc(note.note):'')+'"><span>'+ (j+1)+'</span>'+(note.emoji?'<i>'+esc(note.emoji)+'</i>':'')+'</button>';
   }).join('')+'</div></article>';
- }).join('')+'</div><p class="p365-calendar-legend"><i></i> A dot means you have at least one task scheduled.</p></section>';
+ }).join('')+'</div><p class="p365-calendar-legend">Select a date to add or edit its emoji and writing.</p></section>';
 }
 function goalView(mk){
  const goal=st.monthGoals[mk]||'',done=!!st.monthGoalDone[mk],stats=monthStats(mk);
@@ -155,13 +178,13 @@ function goalView(mk){
 }
 function yearbookView(mk){
  const now=new Date(),current=now.getFullYear()>2027?'2028-01':now.getFullYear()<2027?'2027-01':dateNow().slice(0,7);
+ const m=+mk.slice(5)-1,p=st.yearbookPages[mk],available=mk<=current||!!p;
+ const page=p?'<article class="p365-open-page page-turn-in"><small class="p365-page-overline">MY YEAR IN LITTLE STEPS · 2027</small><h2>'+months[m]+'</h2><p class="p365-script">'+esc(p.goal||'A month filled with little steps.')+'</p><div class="p365-page-stats"><div><b>'+p.done+'/'+p.total+'</b><small>Tasks completed</small></div><div><b>'+(p.goalDone?'✓':'—')+'</b><small>Monthly goal</small></div></div><h3>Little wins I made</h3>'+(p.wins.length?'<ul>'+p.wins.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="p365-page-note">This month was about showing up in your own way.</p>')+'<small class="p365-reveal-date">Page revealed '+esc(p.revealed)+'</small></article>':'<article class="p365-open-page page-turn-in waiting"><div class="p365-page-icon">📖</div><small class="p365-page-overline">CHAPTER '+pad(m+1)+' · 2027</small><h2>'+months[m]+' is still being written…</h2><p>This page will gather your monthly goal and completed tasks after the month ends.</p><small>'+monthStats(mk).done+' tasks completed so far</small></article>';
  const chapters=months.map((name,i)=>{
-  const key='2027-'+pad(i+1),p=st.yearbookPages[key],available=key<current||!!p;
-  return '<button class="p365-chapter '+(available?'open':'locked')+'" '+(!available?'disabled':'')+' data-p365="chapter" data-month="'+key+'"><span class="p365-chapter-mark">'+(available?'✿':'✧')+'</span><b>'+name+'</b><small>'+(available?'Open memory page':'Reveals after month-end')+'</small></button>';
+  const key='2027-'+pad(i+1),isAvailable=key<=current||!!st.yearbookPages[key];
+  return '<button class="p365-book-tab '+(key===mk?'active':'')+' '+(isAvailable?'open':'locked')+'" '+(!isAvailable?'disabled':'')+' data-p365="chapter" data-month="'+key+'"><span>'+(isAvailable?'✿':'✧')+'</span>'+name+'</button>';
  }).join('');
- const p=st.yearbookPages[mk],m=+mk.slice(5)-1;
- const page=p?'<article class="p365-page"><small>MY YEAR IN LITTLE STEPS · 2027</small><h2>'+months[m]+'</h2><p class="p365-script">'+esc(p.goal||'A month filled with little steps.')+'</p><div class="p365-page-stats"><div><b>'+p.done+'/'+p.total+'</b><small>Tasks completed</small></div><div><b>'+(p.goalDone?'✓':'—')+'</b><small>Monthly goal</small></div></div><h3>Little wins I made</h3>'+(p.wins.length?'<ul>'+p.wins.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="p365-page-note">This month was about showing up in your own way.</p>')+'<small class="p365-reveal-date">Page revealed '+esc(p.revealed)+'</small></article>':'<article class="p365-page waiting"><div class="p365-page-icon">📖</div><h2>'+months[m]+' is still being written…</h2><p>This page will gather your monthly goal and completed tasks after the month ends.</p><small>'+monthStats(mk).done+' tasks completed so far</small></article>';
- return '<section class="p365-book-wrap"><div class="p365-cover"><small>PROJECT 365 · 2027</small><div class="p365-cover-flower">✿</div><h1>My Year<br>in Little Steps</h1><p>A keepsake of goals, small wins & memories.</p><span>✧　✿　✧</span><small>VOLUME ONE</small></div><div class="p365-book"><small class="p365-kicker">YOUR YEARBOOK</small><h2>12 monthly chapters</h2><p>Choose a revealed chapter to open its page. New pages unlock after each month ends.</p><div class="p365-chapters">'+chapters+'</div>'+page+'</div></section>';
+ return '<section class="p365-yearbook-scene"><header class="p365-yearbook-heading"><small class="p365-kicker">A KEEPSAKE OF YOUR 2027</small><h1>My Year in Little Steps</h1><p>Twelve little chapters, gathered into one book. Turn a page to revisit each month.</p></header><div class="p365-book-stage"><div class="p365-book-object"><div class="p365-book-spine"></div><div class="p365-book-left"><div class="p365-book-left-art">✿</div><small>PROJECT 365 · 2027</small><h2>My Year<br>in Little Steps</h2><p>A collection of goals, tiny wins & memories.</p><span>✧　❀　✧</span><small class="p365-volume">VOLUME ONE</small></div><div class="p365-book-right">'+page+'</div></div></div><div class="p365-book-controls"><button data-p365="bookprev" '+(m===0?'disabled':'')+'>← Previous page</button><span>'+months[m]+' · '+(m+1)+' / 12</span><button data-p365="booknext" '+(m===11||'2027-'+pad(m+2)>current?'disabled':'')+'>Next page →</button></div><div class="p365-book-index"><small class="p365-kicker">CHAPTER INDEX</small><div class="p365-book-tabs">'+chapters+'</div></div></section>';
 }
 function dollhouseView(){
  const tasks=doneTasks().length,goals=completedGoals();
@@ -181,7 +204,7 @@ function draw(){
  if(!st)return;document.body.classList.remove('welcomeMode');ready();revealPastMonths();save();
  const mk=monthKey(selected),m=+mk.slice(5)-1;
  document.querySelector('#top').innerHTML='<div class="p365-top"><b>PROJECT 365</b><button data-p365="prev" '+(m===0?'disabled':'')+' aria-label="Previous month">‹</button><strong>'+months[m]+' 2027</strong><button data-p365="next" '+(m===11?'disabled':'')+' aria-label="Next month">›</button><span id="p365Saved">Saved on this device</span></div>';
- const tabs=[['planner','Tasks'],['goal','Monthly Goal'],['calendar','2027 Calendar'],['dollhouse','Dollhouse & Gifts'],['book','My Yearbook']];
+ const tabs=[['planner','Tasks'],['goal','Monthly Goal'],['calendar','Memory Calendar'],['dollhouse','Dollhouse & Gifts'],['book','My Yearbook']];
  document.querySelector('#book').innerHTML='<main class="p365"><nav class="p365-nav" aria-label="Planner sections">'+tabs.map(([v,l])=>'<button data-p365="tab" data-view="'+v+'" class="'+(view===v?'active':'')+'">'+l+'</button>').join('')+'</nav>'+
  (view==='planner'?plannerView(mk):view==='goal'?goalView(mk):view==='calendar'?yearCalendarView():view==='dollhouse'?dollhouseView():yearbookView(mk))+'</main>';
 }
@@ -193,6 +216,9 @@ document.addEventListener('click',e=>{
  if(a==='tab'){view=b.dataset.view;draw();return;}
  if(a==='prev'||a==='next'){monthChange(a==='prev'?-1:1);return;}
  if(a==='day'){selected=b.dataset.date;st.day=selected;view='planner';taskFilter='all';saveState();draw();return;}
+ if(a==='calendarDate'){calendarNoteForm(b.dataset.date);return;}
+ if(a==='clearCalendarNote'){delete st.calendarNotes[b.dataset.date];saveState();document.querySelector('#modal').close();draw();toast('Calendar date cleared');return;}
+ if(a==='bookprev'||a==='booknext'){const next=Math.max(0,Math.min(11,+selected.slice(5)-1+(a==='booknext'?1:-1)));const key='2027-'+pad(next+1),current=new Date().getFullYear()>2027?'2028-01':new Date().getFullYear()<2027?'2027-01':dateNow().slice(0,7);if(key<=current||st.yearbookPages[key]){selected=key+'-01';st.day=selected;saveState();draw();}return;}
  if(a==='filter'){taskFilter=b.dataset.filter;draw();return;}
  if(a==='addtask'){taskForm();return;}
  if(a==='edittask'){taskForm(b.dataset.id);return;}
