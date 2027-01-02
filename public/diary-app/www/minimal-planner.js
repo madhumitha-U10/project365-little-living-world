@@ -54,8 +54,8 @@ function taskForm(id){
  const mk=monthKey(t?.date||selected),monthIndex=+mk.slice(5,7)-1;
  const series=t?.seriesId?st.tasks.filter(x=>x.seriesId===t.seriesId):t?[t]:[];
  const chosen=new Set(series.length?series.map(x=>new Date(x.date+'T12:00:00').getDay()):[new Date(selected+'T12:00:00').getDay()]);
- const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
- const dayOptions=dayNames.map((d,i)=>'<label class="p365-weekday-option"><input type="checkbox" name="days" value="'+i+'" '+(chosen.has(i)?'checked':'')+'><span>'+d+'</span></label>').join('');
+ const dayNames=[['Mon',1],['Tue',2],['Wed',3],['Thu',4],['Fri',5],['Sat',6],['Sun',0]];
+ const dayOptions=dayNames.map(([d,i])=>'<label class="p365-weekday-option"><input type="checkbox" name="days" value="'+i+'" '+(chosen.has(i)?'checked':'')+'><span>'+d+'</span></label>').join('');
  modal(t?'Edit monthly plan':'Add to monthly plan',
  '<label>What are you planning?<input name="title" required maxlength="100" value="'+esc(t?.title||'')+'" placeholder="e.g. Practise Python or finish assignment"></label>'+
  '<label>Plan type<select name="kind" id="p365PlanKind"><option value="task" '+(t?.kind!=='skill'?'selected':'')+'>Task</option><option value="skill" '+(t?.kind==='skill'?'selected':'')+'>Skill practice</option></select></label>'+
@@ -122,8 +122,8 @@ function timeRange(t){
  return t.time+' – '+pad(Math.floor(end/60))+':'+pad(end%60);
 }
 function weekdaySummary(t){
- const group=t.seriesId?st.tasks.filter(x=>x.seriesId===t.seriesId):[t],names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
- return [...new Set(group.map(x=>new Date(x.date+'T12:00:00').getDay()))].sort((a,b)=>a-b).map(x=>names[x]).join(' · ');
+ const group=t.seriesId?st.tasks.filter(x=>x.seriesId===t.seriesId):[t],names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],order=[1,2,3,4,5,6,0];
+ return [...new Set(group.map(x=>new Date(x.date+'T12:00:00').getDay()))].sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(x=>names[x]).join(' · ');
 }
 function taskRows(list){
  if(!list.length)return '<div class="p365-empty"><span>✿</span><b>No plans for this day yet</b><p>Choose the weekdays you want your tasks and skill sessions to appear.</p><button class="p365-soft" data-p365="addtask">＋ Add monthly plan</button></div>';
