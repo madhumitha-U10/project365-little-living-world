@@ -6,7 +6,7 @@ const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const today2027='2027-01-02';
 let view='planner', selected=today2027, taskFilter='all';
 const monthKey=d=>d.slice(0,7);
-const validDate=d=>{if(!/^2027-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/.test(d||''))return false;const x=new Date(d+'T12:00:00');return !Number.isNaN(x.getTime())&&dateString(x)===d;};
+const validDate=d=>{if(!/^2027-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d||''))return false;const x=new Date(d+'T12:00:00');return !Number.isNaN(x.getTime())&&dateString(x)===d;};
 function ready(){
  st.tasks=Array.isArray(st.tasks)?st.tasks:[];
  st.monthGoals=st.monthGoals||{};
